@@ -1,0 +1,408 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"image"
+	"image/color"
+	"image/png"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+// before is a folder that an older version was used with.
+func before(t *testing.T) string {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "last-version"), []byte("1.2.0"), 0o600)
+	return d
+}
+
+func order(a *App) string {
+	var s []string
+	for _, p := range a.planets.all() {
+		n := p.title()
+		if p.At != "" {
+			n += "@" + p.At
+		}
+		s = append(s, n)
+	}
+	return strings.Join(s, ", ")
+}
+
+func post(t *testing.T, a *App, what string, body []byte) (int, map[string]any) {
+	t.Helper()
+	w := httptest.NewRecorder()
+	a.api(w, httptest.NewRequest("POST", "/api/"+what, bytes.NewReader(body)), strings.SplitN(what, "?", 2)[0])
+	var j map[string]any
+	json.Unmarshal(w.Body.Bytes(), &j)
+	return w.Code, j
+}
+
+func paint(c color.Color, w, h int, in image.Rectangle) []byte {
+	m := image.NewNRGBA(image.Rect(0, 0, w, h))
+	for y := in.Min.Y; y < in.Max.Y; y++ {
+		for x := in.Min.X; x < in.Max.X; x++ {
+			m.Set(x, y, c)
+		}
+	}
+	var b bytes.Buffer
+	png.Encode(&b, m)
+	return b.Bytes()
+}
+
+func TestPlanets(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses the stand-ins")
+	}
+	d, data := t.TempDir(), before(t)
+	t.Setenv("TERRANOVA_TEST", filepath.Join(d, "none"))
+	t.Setenv("TERRANOVA_PROGRAMS", d)
+	comet := put(t, filepath.Join(d, "Comet Quest - Shortcut.lnk"), "x", 0)
+	os.WriteFile(comet+".png", paint(color.NRGBA{20, 60, 220, 255}, 256, 256, image.Rect(0, 0, 60, 60)), 0o600)
+	put(t, filepath.Join(d, "Rocket.url"), "[InternetShortcut]\nURL=steam://rungameid/1", 0)
+	put(t, filepath.Join(d, "Shop.url"), "[InternetShortcut]\r\nURL=https://example.com", 0)
+	put(t, filepath.Join(d, "Uninstall Rocket.lnk"), "x", 0)
+	put(t, filepath.Join(d, "notes.txt"), "x", 0)
+
+	a := newApp(data, "")
+	const first = "Sol Light@sun, Mercury, Terra Nova, Luna@earth, Planet X"
+	if order(a) != first {
+		t.Fatal(order(a))
+	}
+	_, j := post(t, a, "programs", nil)
+	ids := map[string]string{}
+	for _, p := range j["programs"].([]any) {
+		ids[p.(map[string]any)["name"].(string)] = p.(map[string]any)["id"].(string)
+	}
+	if len(ids) != 2 || ids["Comet Quest"] == "" || ids["Rocket"] == "" {
+		t.Fatal(ids)
+	}
+	_, j = post(t, a, "add?program="+ids["Comet Quest"], nil)
+	id := j["id"].(string)
+	p, _ := a.planets.get(id)
+	if p.Name != "Comet Quest" || p.Path != comet || p.Ring != "blue" || !p.Fill || p.Light {
+		t.Fatalf("%+v", p)
+	}
+	b, _ := os.ReadFile(a.planets.picture(p.Pic))
+	if c, _ := png.DecodeConfig(bytes.NewReader(b)); c.Width != 60 { // the empty edge is gone
+		t.Error(c)
+	}
+
+	// a page can't say what to run: only what's in the list or was chosen in Windows
+	t.Setenv("TERRANOVA_PICK", "")
+	if _, j := post(t, a, "add?program="+url.QueryEscape(comet), nil); j["cancelled"] != true {
+		t.Error(j)
+	}
+	t.Setenv("TERRANOVA_PICK", filepath.Join(d, "notes.txt"))
+	if c, _ := post(t, a, "add", nil); c != 400 {
+		t.Error("a text file was taken")
+	}
+
+	// a dark logo gets a light disc, and the old picture goes
+	if c, j := post(t, a, "picture?id="+id, paint(color.Black, 100, 100, image.Rect(10, 40, 90, 50))); c != 200 {
+		t.Fatal(j)
+	}
+	q, _ := a.planets.get(id)
+	if !q.Light || q.Fill || q.Ring != "blue" || isFile(a.planets.picture(p.Pic)) {
+		t.Errorf("%+v", q)
+	}
+	for _, bad := range [][]byte{nil, []byte("nonsense"), paint(color.Black, 9, 9, image.Rectangle{}), paint(color.Black, 1025, 1, image.Rect(0, 0, 9, 1))} {
+		if c, _ := post(t, a, "picture?id="+id, bad); c != 400 {
+			t.Error("took a bad picture")
+		}
+	}
+
+	// places
+	for _, c := range []struct {
+		what string
+		code int
+		want string
+	}{
+		{"place?id=" + id + "&at=sun", 200, "Comet Quest@sun, Mercury, Terra Nova, Luna@earth, Planet X, Sol Light"},
+		{"place?id=earth&at=sun", 400, ""},
+		{"place?id=earth&at=mercury", 400, ""},
+		{"place?id=planet-x&at=luna", 400, ""}, // no moons of moons
+		{"place?id=planet-x&at=planet-x", 400, ""},
+		{"place?id=planet-x&at=mercury", 200, "Comet Quest@sun, Mercury, Terra Nova, Luna@earth, Planet X@mercury, Sol Light"},
+		{"step?id=sol-light&by=-1", 200, "Comet Quest@sun, Mercury, Sol Light, Luna@earth, Planet X@mercury, Terra Nova"},
+		{"step?id=mercury&by=-1", 200, "Comet Quest@sun, Mercury, Sol Light, Luna@earth, Planet X@mercury, Terra Nova"},
+		{"remove?id=mercury", 200, "Comet Quest@sun, Sol Light, Luna@earth, Planet X, Terra Nova"},
+		{"remove?id=earth", 400, ""},
+		{"remove?id=" + id, 200, "Sol Light, Luna@earth, Planet X, Terra Nova"},
+		{"add?app=mercury", 200, "Sol Light, Luna@earth, Planet X, Terra Nova, Mercury"},
+		{"add?app=mercury", 400, ""},
+		{"ring?id=luna&color=pink", 400, ""},
+		{"open?id=earth", 404, ""},
+	} {
+		was := order(a)
+		if c.want == "" {
+			c.want = was
+		}
+		if code, j := post(t, a, c.what, nil); code != c.code || order(a) != c.want {
+			t.Fatalf("%s: %d %v\n%s\n%s", c.what, code, j, order(a), c.want)
+		}
+	}
+	if left, _ := os.ReadDir(filepath.Join(data, "pictures")); len(left) != 0 {
+		t.Error("pictures left behind", left)
+	}
+	if order(newApp(data, "")) != order(a) {
+		t.Error("not the same next time")
+	}
+
+	// names, and one of ours that becomes something else (Luna goes round it still)
+	post(t, a, "place?id=luna&at=planet-x", nil)
+	post(t, a, "name?id=planet-x", []byte("  Game\n night "))
+	if p, _ := a.planets.get("planet-x"); p.Name != "Game night" {
+		t.Error(p)
+	}
+	if c, _ := post(t, a, "name?id=planet-x", []byte(strings.Repeat("x", 33))); c != 400 {
+		t.Error("too long a name")
+	}
+	t.Setenv("TERRANOVA_PICK", comet)
+	_, j = post(t, a, "choose?id=planet-x", nil)
+	if n, _ := a.planets.get(j["id"].(string)); n.Name != "Game night" || n.Path != comet || kindOf(n.ID) != nil {
+		t.Errorf("%+v", n)
+	}
+	if m, _ := a.planets.get("luna"); m.At != j["id"] {
+		t.Error(m)
+	}
+	_, j = post(t, a, "choose?id=mercury", nil)
+	if n, _ := a.planets.get(j["id"].(string)); n.Name != "Comet Quest" {
+		t.Errorf("%+v", n)
+	}
+	// another copy of the same app stays that app
+	t.Setenv("TERRANOVA_PICK", put(t, filepath.Join(d, "Luna (2).exe"), "Luna", 0))
+	if post(t, a, "choose?id=luna", nil); !a.store.get("luna").Picked {
+		t.Error(a.store.get("luna"))
+	}
+	if c, _ := post(t, a, "add", nil); c != 400 {
+		t.Error("Luna twice")
+	}
+}
+
+func TestFullSky(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses the stand-ins")
+	}
+	a := newApp(before(t), "")
+	t.Setenv("TERRANOVA_PICK", put(t, filepath.Join(t.TempDir(), "Star.exe"), "x", 0))
+	n := 0
+	for ; n < 99; n++ {
+		if c, _ := post(t, a, "add", nil); c != 200 {
+			break
+		}
+	}
+	all := a.planets.all()
+	if count(all, "") != maxOnRing || len(all) != 1+maxOnRing*(1+maxMoons) {
+		t.Error(n, count(all, ""), len(all))
+	}
+	for _, p := range all {
+		if p.At == "" && count(all, p.ID) != maxMoons {
+			t.Error(p.ID, count(all, p.ID))
+		}
+	}
+	// its moons get rings when a planet goes
+	if post(t, a, "remove?id=mercury", nil); count(a.planets.all(), "") != maxOnRing-1+maxMoons {
+		t.Error(count(a.planets.all(), ""))
+	}
+}
+
+func TestOddPlanets(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"planets":[{"id":"a","name":"A","at":"b"},{"id":"b","name":"B","at":"a"},{"id":"a"},{"id":""},{"id":"c","name":"C","at":"sun"},{"id":"d","name":"D","at":"sun"},{"id":"earth","at":"sun"}]}`), 0o600)
+	if got := order(newApp(d, "")); got != "A, B@a, C@sun, D, Terra Nova" {
+		t.Error(got)
+	}
+	os.WriteFile(filepath.Join(d, "last-version"), nil, 0o600)
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"pla`), 0o600)
+	if a := newApp(d, ""); len(a.planets.all()) != 5 {
+		t.Error(order(a))
+	}
+}
+
+func TestSystems(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses the stand-ins")
+	}
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"planets":[{"id":"sol-light","at":"sun"},{"id":"mercury","name":"Shell"},{"id":"earth"},{"id":"luna","at":"mercury"}]}`), 0o600) // from 1.3.0
+	a := newApp(d, "")
+	const first = "Sol Light@sun, Shell, Terra Nova, Luna@mercury"
+	if order(a) != first {
+		t.Fatal(order(a))
+	}
+	do := func(what, body string, code int) map[string]any {
+		t.Helper()
+		c, j := post(t, a, what, []byte(body))
+		if c != code {
+			t.Fatal(what, c, j)
+		}
+		return j
+	}
+	do("system-remove?id=first", "", 400) // the only one
+	games := do("system-new", "", 200)["id"].(string)
+	if order(a) != "Terra Nova" {
+		t.Error(order(a))
+	}
+	do("system-name?id="+games, " Games ", 200)
+	do("system-name?id="+games, "  ", 400)
+	do("add?app=mercury", "", 200) // the same app may be in both
+	do("system-go?id=first", "", 200)
+	if order(a) != first {
+		t.Error(order(a))
+	}
+	do("send?id=mercury&to="+games, "", 400) // there already
+	do("send?id=earth&to="+games, "", 400)
+	do("send?id=luna&to=nowhere", "", 400)
+	do("send?id=sol-light&to="+games, "", 200)
+
+	// a planet's picture goes along, and one system can show another's sun
+	if c, j := post(t, a, "picture?id=luna", paint(color.White, 50, 50, image.Rect(0, 0, 50, 50))); c != 200 {
+		t.Fatal(j)
+	}
+	l, _ := a.planets.get("luna")
+	do("send?id=luna&to="+games, "", 200)
+	if !isFile(a.planets.picture(l.Pic)) || order(a) != "Shell, Terra Nova" {
+		t.Error(order(a))
+	}
+	do("system-go?id="+games, "", 200)
+	do("place?id=luna&at=sun", "", 200)
+	see := func(pic string) int {
+		w := httptest.NewRecorder()
+		a.api(w, httptest.NewRequest("GET", "/api/planet-picture?v="+url.QueryEscape(pic), nil), "planet-picture")
+		return w.Code
+	}
+	do("system-go?id=first", "", 200)
+	if got := a.systemState()[1]; got["pic"] != "/api/planet-picture?v="+l.Pic || got["name"] != "Games" || got["count"] != 3 {
+		t.Error(got)
+	}
+	if see(l.Pic) != 200 || see("../planets.json") != 404 || see("") != 404 {
+		t.Error("pictures", see(l.Pic), see("../planets.json"))
+	}
+
+	// a logo of its own
+	if c, j := post(t, a, "system-picture?id="+games, paint(color.NRGBA{200, 20, 20, 255}, 50, 50, image.Rect(0, 0, 50, 50))); c != 200 {
+		t.Fatal(j)
+	}
+	if got := a.systemState()[1]; got["ring"] != "red" || got["ownPicture"] != false {
+		t.Error(got)
+	}
+	b := newApp(d, "") // next time
+	if x, y := b.planets.everything(), a.planets.everything(); order(b) != order(a) || len(x.Systems) != 2 || x.Systems[1].Look != y.Systems[1].Look || x.Now != "first" {
+		t.Error(x)
+	}
+	do("system-remove?id="+games, "", 200)
+	if left, _ := os.ReadDir(filepath.Join(d, "pictures")); len(left) != 0 {
+		t.Error("pictures left behind", left)
+	}
+	do("system-remove?id=first", "", 400)
+	for n := 1; n < maxSystems; n++ {
+		do("system-new", "", 200)
+	}
+	do("system-new", "", 400)
+}
+
+// Someone who had an older version and never changed a planet keeps the first four, also the second time.
+func TestNeverChanged(t *testing.T) {
+	d := t.TempDir()
+	put(t, filepath.Join(d, "last-version"), "1.4.0", 0)
+	for _, v := range []string{"1.5.0", "1.6.0", "1.7.0"} {
+		if l := openPlanets(d).all(); find(l, "sol-light") < 0 || len(l) != 5 {
+			t.Fatalf("%s: %+v", v, l)
+		}
+		put(t, filepath.Join(d, "last-version"), v, 0)
+	}
+}
+
+func TestSomeoneNew(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses the stand-ins")
+	}
+	d := t.TempDir()
+	newApp(d, "")
+	a := newApp(d, "") // closed without touching anything: still new
+	l := a.planets.all()
+	if !a.planets.everything().Welcome || len(l) != 6 || l[0].At != inMiddle || count(l, "") != 4 || find(l, "sol-light") >= 0 {
+		t.Fatal(order(a))
+	}
+	for _, p := range l {
+		if p.ID != earth && (!p.placeholder() || !isIcon(p.Icon) || p.title() != vacant) {
+			t.Errorf("%+v", p)
+		}
+	}
+	if p, _ := a.planets.get(earth); p.Icon != "sol-earth" { // a planet like the others, not our logo
+		t.Errorf("%+v", p)
+	}
+	_, gone := a.planetState()
+	if len(gone) != 0 { // our own apps aren't offered to someone who doesn't have them
+		t.Error(gone)
+	}
+	do := func(what, body string, code int) map[string]any {
+		t.Helper()
+		c, j := post(t, a, what, []byte(body))
+		if c != code {
+			t.Fatal(what, c, j)
+		}
+		return j
+	}
+	// an app for a placeholder: its name comes along, the chosen planet stays
+	w := filepath.Join(t.TempDir(), "Comet Quest.exe")
+	put(t, w, "x", 0)
+	t.Setenv("TERRANOVA_PICK", w)
+	do("choose?id="+l[1].ID, "", 200)
+	if p, _ := a.planets.get(l[1].ID); p.Name != "Comet Quest" || p.Icon != l[1].Icon || p.Path != w {
+		t.Errorf("%+v", p)
+	}
+	do("name?id="+l[4].ID, "Game night", 200) // the text was changed first
+	do("choose?id="+l[4].ID, "", 200)
+	if p, _ := a.planets.get(l[4].ID); p.Name != "Game night" {
+		t.Errorf("%+v", p)
+	}
+	// planets to choose from, with a ring or without
+	do("icon?id="+l[5].ID+"&name=ice-blue", "", 200)
+	do("ring?id="+l[5].ID+"&color=gold", "", 200)
+	if p, _ := a.planets.get(l[5].ID); p.Icon != "ice-blue" || p.Ring != "gold" {
+		t.Errorf("%+v", p)
+	}
+	do("icon?id="+l[5].ID+"&name=../sun", "", 400)
+	do("ring?id="+l[5].ID+"&color=", "", 200)
+	do("picture?id="+l[5].ID, string(paint(color.White, 40, 40, image.Rect(0, 0, 40, 40))), 200)
+	if p, _ := a.planets.get(l[5].ID); p.Icon != "" || p.Pic == "" {
+		t.Errorf("%+v", p)
+	}
+	do("icon?id="+l[5].ID+"&name=ice-blue", "", 200)
+	if left, _ := os.ReadDir(filepath.Join(d, "pictures")); len(left) != 0 {
+		t.Error("pictures left behind", left)
+	}
+	// a program that is one of ours becomes that
+	t.Setenv("TERRANOVA_PICK", put(t, filepath.Join(d, "Luna.exe"), "Luna", 0))
+	if j := do("choose?id="+l[3].ID, "", 200); j["id"] != "luna" {
+		t.Error(j)
+	}
+	if p, _ := a.planets.get("luna"); p.At != earth {
+		t.Errorf("%+v", p)
+	}
+	do("system-fill?id=first", "", 200) // no placeholders any more; what has an app stays
+	do("welcome", "", 200)
+	if order(a) != "Comet Quest, Terra Nova, Luna@earth, Game night" {
+		t.Error(order(a))
+	}
+	do("system-fill?id=first&with=placeholders", "", 400)
+	id := do("system-new?with=placeholders", "", 200)["id"].(string)
+	if len(a.planets.all()) != 6 {
+		t.Error(order(a))
+	}
+	do("system-fill?id="+id, "", 200)
+	if order(a) != "Terra Nova" {
+		t.Error(order(a))
+	}
+	do("system-fill?id="+id+"&with=placeholders", "", 200)
+	if len(a.planets.all()) != 6 || a.planets.everything().Welcome {
+		t.Error(order(a))
+	}
+}

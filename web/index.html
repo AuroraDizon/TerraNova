@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terra Nova</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04050b">
+<link rel="icon" href="icon-256.png?1.7.1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="focus.css">
+</head>
+<body data-page="main" data-view="planets">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="system" aria-label="Your apps">
+</main>
+
+<section id="focus" aria-label="Focus timer"></section>
+
+<nav id="systems" aria-label="Your solar systems"></nav>
+<aside id="welcome" class="note" hidden><p><b>Welcome to Terra Nova.</b> These planets are placeholders. Click one to choose the app or website it opens, and right-click it to change its picture and the text under it. The Earth is a focus timer.</p><div><button id="welcome-blank" type="button">Start with an empty sky</button><button id="welcome-done" class="bright" type="button">Got it</button></div></aside>
+<aside id="newer" class="note" hidden><p></p><div><button type="button">Later</button><button class="bright" type="button">Update</button></div></aside>
+<p id="say" role="status"></p>
+<div id="corner">
+  <button class="tiny" data-pin type="button" data-icon="pin" data-tip="Stay on top" aria-label="Stay on top of other apps"></button>
+  <button class="tiny" id="places-open" type="button" data-tip="My planets" aria-label="My planets">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcff"/><stop offset=".45" stop-color="#8b92a3"/><stop offset=".6" stop-color="#e6e9f1"/><stop offset="1" stop-color="#6d7486"/></linearGradient></defs>
+    <path fill="url(#steel)" fill-rule="evenodd" d="M10.200 1.500h3.600l.5 2.700 1.900.8 2.300-1.600 2.500 2.500-1.600 2.300.8 1.900 2.800.5v3.600l-2.800.5-.8 1.900 1.600 2.300-2.500 2.500-2.300-1.600-1.900.8-.5 2.800h-3.600l-.5-2.800-1.900-.8-2.300 1.600L3 19l1.600-2.300-.8-1.900L1 14.200v-3.600l2.800-.5.8-1.900L3 5.900l2.500-2.500L7.800 5l1.900-.8zM12 8.400a3.700 3.700 0 1 0 0 7.400 3.700 3.700 0 0 0 0-7.400z"/></svg>
+  </button>
+</div>
+
+<dialog id="places" aria-labelledby="places-title">
+  <section data-part="list">
+    <div id="this-system"><span class="pic"></span><h1 id="places-title"></h1><button id="system-change" type="button">Name and logo</button></div>
+    <p>Every planet opens an app or a website. Add any app on this PC or any website, and change or remove the ones here.</p>
+    <button id="add-open" class="bright wide" type="button">Add an app</button>
+    <ul id="mine"></ul>
+    <div class="about"><span id="version"></span><label><input id="looks" type="checkbox"> Look for new versions</label><button id="look-newer" type="button">Look now</button><button id="licenses" type="button">Credits</button></div>
+    <div class="row"><button id="look" type="button">Look again</button><button id="places-close" class="bright" type="button">Done</button></div>
+  </section>
+  <section data-part="add" hidden>
+    <h1 id="add-title">Add an app or website</h1>
+    <input id="find" type="search" placeholder="Search your apps, or type a website" aria-label="Search your apps, or type a website's address" autocomplete="off" spellcheck="false">
+    <p id="how-many" role="status"></p>
+    <ul id="programs" aria-label="Apps on this PC"></ul>
+    <div class="row"><button data-back type="button">Back</button><button id="browse" type="button">It isn't in the list…</button></div>
+  </section>
+  <section data-part="edit" hidden>
+    <div class="big" id="look-at"><span class="pic"></span></div>
+    <label class="field"><span>Text</span><input id="its-name" maxlength="32" autocomplete="off" spellcheck="false"></label>
+    <div class="field" id="its-app"><span>Opens</span><output></output><button id="its-choose" type="button">Change</button></div>
+    <div class="field"><span>Picture</span><div class="set"><button id="its-planet" type="button">Choose a planet</button><button id="its-picture" type="button">Your own picture</button><button id="its-own" type="button"></button><input id="its-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden></div></div>
+    <div class="field"><span>Ring</span><div class="set ring" id="its-ring" role="group" aria-label="Color of its ring"></div></div>
+    <label class="field" id="its-place"><span>Place</span><select></select></label>
+    <div class="row"><button id="its-remove" class="remove" type="button">Remove</button><button data-back class="bright" type="button">Done</button></div>
+  </section>
+  <section data-part="system" hidden>
+    <div class="big"><span class="pic" id="system-look"></span></div>
+    <label class="field"><span>Name</span><input id="system-name" maxlength="32" autocomplete="off" spellcheck="false"></label>
+    <div class="field"><span>Logo</span><div class="set"><button id="system-planet" type="button">Choose a planet</button><button id="system-picture" type="button">Your own picture</button><button id="system-own" type="button">Same as its sun</button><input id="system-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden></div></div>
+    <div class="field"><span>Ring</span><div class="set ring" id="system-ring" role="group" aria-label="Color of its ring"></div></div>
+    <div class="field" id="system-start"><span>Start with</span><div class="set"><button data-with="placeholders" type="button">Placeholder planets</button><button data-with="" type="button">An empty sky</button></div></div>
+    <div class="row"><button id="system-remove" class="remove" type="button">Remove this system</button><button id="system-done" class="bright" type="button">Done</button></div>
+  </section>
+  <section data-part="planets" hidden>
+    <h1>Choose a planet</h1>
+    <p>You can put a metal ring round it afterwards.</p>
+    <div id="planets"></div>
+    <div class="row"><button id="planets-back" type="button">Back</button></div>
+  </section>
+</dialog>
+<script src="common.js"></script>
+<script src="sky.js"></script>
+<script src="song.js"></script>
+<script src="hourglass.js"></script>
+<script src="focus.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

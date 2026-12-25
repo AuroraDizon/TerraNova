@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ideas · Terra Nova</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04050b">
+<link rel="icon" href="icon-256.png?1.7.1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="ideas">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="sheetpage ideas">
+  <header class="bar"><h1>Ideas</h1><span class="gap"></span><span class="saved" role="status"></span><button class="quiet" id="new" type="button">New idea</button><button class="quiet" data-pin type="button" data-icon="pin" aria-label="Stay on top"></button></header>
+  <div class="desk"><ul id="list" aria-label="Your ideas"></ul><div class="paper"><textarea id="idea" aria-label="Your idea" placeholder="What’s on your mind?"></textarea><footer><span id="made"></span><button class="quiet" id="drop" type="button">Delete</button></footer></div></div>
+</main>
+<p id="say" role="status"></p>
+<script src="common.js"></script>
+<script src="sky.js"></script>
+<script src="song.js"></script>
+<script src="writing.js"></script>
+<script src="ideas.js"></script>
+</body>
+</html>

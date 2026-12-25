@@ -1,0 +1,28 @@
+Pictures of the planets
+
+"Our solar system" wraps maps round a globe. The maps come from Wakusei Planets
+(https://github.com/johnmorrisdotca/wakusei-planets, MIT, Copyright (c) 2026 John Morris), which
+prepared and resized them from:
+
+- Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), Lunar
+  Reconnaissance Orbiter. Public domain. https://svs.gsfc.nasa.gov/4720
+- Earth: NASA Earth Observatory, Blue Marble Next Generation (Reto Stockli). Public domain.
+- Mars: NASA / JPL / USGS, Viking color mosaic. Public domain.
+- Jupiter: NASA / JPL / Space Science Institute, Cassini map PIA07782. Public domain.
+- Venus: NASA / JPL, Magellan radar map. Public domain.
+- Neptune: Solar System Scope (https://www.solarsystemscope.com/textures/), CC BY 4.0.
+- Saturn: Solar System Scope, with poles by NestaEric (https://sketchfab.com/Nestaeric), CC BY 4.0.
+- Mercury: "Mercury Realistic 8K" by Shady Tex, and Solar System Scope, CC BY 4.0.
+- Uranus: "Uranus" by NestaEric (https://sketchfab.com/Nestaeric), CC BY 4.0.
+
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+They were lit, given an atmosphere, and in part recolored (tools/planets.py). Saturn's rings, and all
+the other planets, moons and stars, were made for Terra Nova with that script.
+None of these people or organizations endorse Terra Nova.
+
+Terra Nova's own logo
+
+The Earth in it was drawn from Natural Earth's maps (land, relief, cities and lakes), which are in the
+public domain. https://www.naturalearthdata.com
+The stars are where they are in the sky, from d3-celestial (https://github.com/ofrohn/d3-celestial,
+BSD 3-Clause, Copyright (c) 2015, Olaf Frohn).

@@ -1,0 +1,180 @@
+@font-face{font-family:Fell;src:url(fonts/im-fell-english-sc-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Garamond;font-weight:600;src:url(fonts/eb-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Garamond;font-weight:400;src:url(fonts/eb-garamond-latin-400-normal.woff2) format("woff2")}
+
+:root{color-scheme:dark;--night:#04050b;--ink:#eceef4;--soft:#b9becb;--gold:#dc9f52;--violet:#9a6bea;--line:#c9d0e030}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--night);color:var(--ink);font:19px/1.45 Garamond,Georgia,serif;user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+
+#system{position:fixed;inset:0;overflow:hidden;transition:opacity .4s,scale .6s,visibility .4s}
+[data-view=focus] #system{opacity:0;visibility:hidden;scale:1.25}
+.orbit{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid #c9d0e045;border-radius:50%}
+.body{position:absolute;left:50%;top:50%;padding:0;border:0;background:none}
+.sun{width:var(--s);height:var(--s);translate:-50% -50%;border-radius:50%;z-index:5;box-shadow:0 0 50px 12px #d98a2c70,0 0 130px 50px #b8691c40}
+.sun:focus-visible{border-radius:50%}
+.sun b{position:absolute;inset:100% 0 auto;opacity:0}
+.planet{width:120px;white-space:nowrap;margin-left:-60px;display:grid;justify-items:center;z-index:6}
+.pic{position:relative;display:grid;place-items:center;width:var(--s);height:var(--s);border-radius:50%;transition:scale .25s,filter .25s}
+.pic img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.planet .pic{margin-bottom:6px;box-shadow:0 0 22px 3px var(--glow,#d5dcec40)}
+/* any picture, set in a ring of polished metal */
+.pic[data-ring] .disc{position:absolute;inset:7.5%;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 36% 28%,#3a4056,#141724 58%,#07080f)}
+.pic[data-ring] .disc.light{background:radial-gradient(circle at 36% 28%,#fdfdff,#c9cfdc 62%,#8a91a3)}
+.pic[data-ring] .disc::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 calc(var(--s)*.03) calc(var(--s)*.07) #000b,inset 0 0 calc(var(--s)*.03) #000a}
+.pic[data-ring] .disc img{width:62%;height:62%;border-radius:0;object-fit:contain;filter:drop-shadow(0 calc(var(--s)*.015) calc(var(--s)*.02) #0009)}
+.pic[data-ring] .disc.fill img{width:100%;height:100%;object-fit:cover;filter:none}
+.pic[data-ring] .rim{position:absolute;inset:0}
+/* the planets that come with Terra Nova, as they are or inside a ring */
+.pic[data-planet]:not([data-ring]){box-shadow:none!important;border-radius:0}
+.pic[data-planet]:not([data-ring]) img{border-radius:0;object-fit:contain}
+.pic[data-planet][data-ring] .disc img{width:88%;height:88%;filter:none}
+.sun .pic[data-planet^=star]:not([data-ring]) img{scale:1.24}
+.sun:has([data-planet=star-blue],[data-planet=star-white],[data-planet=star-eclipse]){box-shadow:0 0 50px 12px #6fa4ff50,0 0 130px 50px #4a78d030}
+.sun:has([data-planet=star-red]){box-shadow:0 0 50px 12px #e0401c60,0 0 130px 50px #a0281238}
+.plus{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:max(13px,34%);height:max(13px,34%);border-radius:50%;background:linear-gradient(145deg,#fbfcff,#9aa1b2 45%,#e6e9f1 60%,#737a8c);box-shadow:0 1px 4px #000c;color:#10131f}
+.sun .plus{width:22%;height:22%;right:8%;bottom:8%}
+.plus svg{width:72%;height:72%;stroke-width:2.6}
+.placeholder b{color:#cdd3e2;font-style:italic}
+.pic .letter{font:calc(var(--s)*.5)/1 Fell,Georgia,serif;color:#e9edf6;text-shadow:0 1px 3px #000}
+[data-metal=gold]{--glow:#e6b45a55}[data-metal=copper]{--glow:#e0875a55}[data-metal=red]{--glow:#e0404a55}[data-metal=blue]{--glow:#5a8cff60}[data-metal=green]{--glow:#4fc98455}[data-metal=violet]{--glow:#9a6bea60}[data-metal=black]{--glow:#8890a438}
+[data-id=mercury]:not([data-metal]){--glow:#e6c07a50}
+[data-id=planet-x]:not([data-metal]){--glow:#e0404a50}
+[data-id=earth]:not([data-metal]){--glow:#5a8cff60}
+#earth time{font:calc(var(--name)*.86)/1.2 Garamond,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#d8c2ff;text-shadow:0 0 6px var(--night),0 0 2px var(--night)}
+#earth time:empty{display:none}
+.planet b{max-width:9em;overflow:hidden;text-overflow:ellipsis;padding:0 5px}
+.a-moon b{position:absolute;top:calc(var(--s) + 4px);font-size:calc(var(--name)*.86)}
+.a-moon .pic{margin:0}
+.a-moon.above b{top:auto;bottom:calc(100% + 2px)}
+.a-moon.above:not(.under) .tip{bottom:calc(100% + 40px)}
+.a-moon.under .tip{top:calc(100% + 34px)}
+.orbit.moon{border-color:#c9d0e030}
+.body b{font:var(--name)/1.2 Fell,Georgia,serif;text-shadow:0 0 6px var(--night),0 0 2px var(--night)}
+.body:hover .pic{scale:1.1}
+.body:active .pic{scale:1.02}
+.body:hover,.body:focus-visible{z-index:10}
+.missing .pic{filter:grayscale(1) brightness(.5)}
+.missing b{color:var(--soft)}
+.sun.missing,.missing .pic{box-shadow:none}
+.opening .pic{animation:flare .7s ease-in-out infinite alternate}
+@keyframes flare{to{filter:brightness(1.5) drop-shadow(0 0 16px #ffd9a0)}}
+
+.tip{white-space:normal;position:absolute;bottom:calc(100% + 14px);left:50%;translate:calc(-50% + var(--dx,0px)) 6px;width:max-content;max-width:240px;padding:10px 16px;border:1px solid #dc9f52a0;border-radius:14px;background:#0a0c18f2;box-shadow:0 10px 30px #000a;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,translate .2s}
+.under .tip{bottom:auto;top:calc(100% + 10px)}
+.body:hover .tip,.body:focus-visible .tip{opacity:1;visibility:visible;translate:calc(-50% + var(--dx,0px)) 0}
+
+.note{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:18;width:min(560px,100% - 28px);padding:16px 20px;border:1px solid #c9d0e060;border-radius:20px;background:#0a0c18f2;box-shadow:0 14px 40px #000b;line-height:1.35}
+.note p{margin:0 0 12px}
+.note div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.note button{min-height:38px;padding:0 16px;border:1px solid #e2e5ec80;border-radius:19px;background:none}
+.note .bright{background:#e2e5ec;color:#120c06}
+#newer{bottom:auto;top:14px;width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:18px;padding:10px 14px 10px 20px}
+#newer p{margin:0}
+#welcome{left:auto;right:14px;bottom:58px;translate:none;width:min(330px,100% - 28px);font-size:18px}
+[data-view=focus] .note{display:none}
+@media(max-width:760px){#welcome{right:14px;bottom:14px}}
+/* flipping between solar systems */
+#systems{position:fixed;left:12px;bottom:12px;z-index:15;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px;max-width:min(420px,42vw)}
+[data-view=focus] #systems{display:none}
+#systems button{display:flex;align-items:center;gap:9px;height:38px;padding:3px;border:1px solid transparent;border-radius:19px;background:none;opacity:.7;transition:opacity .2s,border-color .2s}
+#systems .pic{--s:30px;flex:none}
+#systems button:hover,#systems button:focus-visible{opacity:1}
+#systems button[aria-current]{opacity:1;padding-right:14px;border-color:#c9d0e045;background:#0a0c18a0}
+#systems button span:last-child:not(.pic){font:18px/1 Fell,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;padding:3px 0}
+#systems .new{width:34px;justify-content:center;color:#aab0c0}
+#systems .new svg{width:18px;height:18px}
+.arrive{animation:arrive .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes arrive{from{opacity:0;scale:.35;rotate:-14deg}}
+#this-system{display:flex;align-items:center;gap:14px}
+#this-system .pic{--s:44px}
+#this-system h1{flex:1;overflow-wrap:anywhere}
+
+#say{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:20;margin:0;max-width:min(560px,100% - 32px);padding:10px 22px;border:1px solid #c9d0e060;border-radius:24px;background:#0a0c18f2;text-align:center;transition:opacity .25s;pointer-events:none}
+#say:empty{opacity:0;visibility:hidden}
+#corner{position:fixed;right:10px;bottom:10px;z-index:15;display:flex}
+[data-view=focus] #corner{display:none}
+.tiny{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:#aab0c0;opacity:.75;transition:opacity .2s,filter .2s}
+.tiny>svg{width:17px;height:17px}
+.tiny:hover,.tiny:focus-visible{opacity:1;filter:drop-shadow(0 0 5px #dfe6ff90)}
+.tiny[aria-pressed=true]{color:var(--gold);opacity:1}
+.tiny::after{content:attr(data-tip);position:absolute;right:4px;bottom:calc(100% + 4px);width:max-content;padding:5px 12px;border:1px solid #c9d0e050;border-radius:12px;background:#0a0c18f2;color:var(--ink);font-size:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s}
+.tiny:hover::after,.tiny:focus-visible::after{opacity:1;visibility:visible}
+@media(max-width:760px){#systems{bottom:auto;top:6px;left:6px;flex-wrap:wrap;max-width:calc(100vw - 110px)}#corner{bottom:auto;top:4px;right:4px}.tiny::after{bottom:auto;top:calc(100% + 2px)}}
+
+dialog{width:min(640px,100% - 32px);max-height:calc(100% - 32px);overflow:auto;padding:28px;border:1px solid #c9d0e060;border-radius:20px;background:#0a0c18f7;color:var(--ink);box-shadow:0 24px 70px #000c}
+dialog::backdrop{background:#04050ba0}
+dialog h1{margin:0;font:34px/1.1 Fell,Georgia,serif}
+dialog p{margin:10px 0 0;color:var(--soft);line-height:1.35}
+dialog ul{list-style:none;margin:16px 0;padding:0}
+dialog li b{font:22px/1.2 Fell,Georgia,serif;overflow-wrap:anywhere}
+dialog .pic{--s:52px;flex:none}
+dialog .pic img{box-shadow:none}
+dialog button{min-height:42px;padding:0 18px;border:1px solid #e2e5ec80;border-radius:21px;background:none}
+dialog button:hover{border-color:#fff}
+dialog button:disabled{opacity:.5;cursor:default}
+dialog .bright{background:#e2e5ec;color:#120c06}
+dialog input:not([type=file]),dialog select{width:100%;min-height:42px;padding:6px 16px;border:1px solid #e2e5ec60;border-radius:21px;background:#05060d;color:inherit;font:inherit;user-select:text}
+dialog select{padding-right:10px}
+.about{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 16px;font-size:16px;color:var(--soft)}
+.about span{margin-right:auto}
+.about label{display:flex;align-items:center;gap:7px;cursor:pointer}
+dialog .about input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--gold)}
+dialog .about button{min-height:30px;padding:0 10px;font-size:16px}
+#planets h2{margin:18px 0 8px;font:22px/1.2 Fell,Georgia,serif}
+#planets>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+#planets button{display:grid;justify-items:center;gap:4px;min-height:0;padding:8px 4px;border:1px solid transparent;border-radius:14px;font-size:15px;line-height:1.15;color:var(--soft)}
+#planets button:hover{background:#ffffff12;border-color:#c9d0e040}
+#planets button[aria-pressed=true]{border-color:#fff;color:var(--ink)}
+#planets img{width:66px;height:66px}
+#planets{max-height:max(220px,100vh - 260px);overflow:auto;scrollbar-color:#596078 transparent;margin-bottom:16px}
+.set button[aria-pressed=true]{border-color:#fff;background:#ffffff1c}
+.wide{width:100%;margin-top:18px}
+#mine li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid #c9d0e026}
+#mine li.goes-round{padding-left:34px}
+#mine .pic{grid-row:1/3}
+#mine li span.path{grid-column:2;grid-row:2;font-size:16px;line-height:1.3;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mine .steps{grid-row:1/3;grid-column:3;display:flex}
+#mine .steps button{min-height:0;width:34px;height:42px;padding:0;border:0;display:grid;place-items:center;color:#aab0c0}
+#mine .steps button:hover:enabled{color:#fff}
+#mine .steps button:disabled{opacity:.25}
+#mine .steps svg{rotate:90deg}
+#mine .change{grid-row:1/3;grid-column:4}
+#add-open+#mine{margin-top:18px;max-height:max(200px,100vh - 410px);overflow:auto;scrollbar-color:#596078 transparent;padding-right:4px}
+#programs{height:clamp(130px,100vh - 330px,420px);overflow:auto;scrollbar-color:#596078 transparent}
+#programs button{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:5px 12px;border:0;border-radius:12px;text-align:left}
+#programs button:hover,#programs button:focus-visible{background:#ffffff14;outline-offset:-3px}
+#programs i{flex:none;width:36px;height:36px;display:grid;place-items:center}
+#programs img{width:36px;height:36px;object-fit:contain;border-radius:0;filter:drop-shadow(0 0 1px #fffa)}
+#programs img.round{border-radius:50%}
+#programs small{display:block;font-size:16px;line-height:1.25;color:var(--soft)}
+#programs p{margin:12px}
+#find{margin-top:16px}
+.big{display:grid;place-items:center;padding:6px 0 22px}
+.big .pic{--s:150px;box-shadow:0 0 26px 4px var(--glow,#d5dcec40)}
+.field{display:grid;grid-template-columns:80px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0}
+.field>span{color:var(--soft)}
+.field output{line-height:1.3;overflow-wrap:anywhere;user-select:text}
+.field>input,.field>select,.field>.set{grid-column:2/4}
+.set{display:flex;flex-wrap:wrap;gap:8px}
+.set.ring{gap:6px}
+.set.ring button{display:grid;place-items:center;width:42px;min-height:42px;padding:3px;border-radius:50%;border:2px solid transparent}
+.set.ring button[aria-pressed=true]{border-color:#fff}
+.set.ring img{width:100%;border-radius:50%;box-shadow:none}
+.set.ring .none{font-size:16px;width:auto;padding:0 14px;border-radius:23px;border:1px solid #e2e5ec60}
+.set.ring .none[aria-pressed=true]{border:2px solid #fff}
+.remove{border-color:#e0404a90;color:#ffb3b3}
+[data-part=edit] .row,[data-part=system] .row{margin-top:18px}
+@media(max-width:520px){dialog{padding:18px}.field{grid-template-columns:minmax(0,1fr) auto}.field>span{grid-column:1/3}.field>input,.field>select,.field>.set{grid-column:1/3}#mine .steps{display:none}#mine li{grid-template-columns:52px minmax(0,1fr) auto}#mine .change{grid-column:3}}
+.row{display:flex;justify-content:space-between;gap:12px}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.row>.bright{margin-left:auto}
+#how-many{margin:10px 0 6px 14px;font-size:16px;color:var(--soft);min-height:1.3em}

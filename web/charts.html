@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Charts · Terra Nova</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04050b">
+<link rel="icon" href="icon-256.png?1.7.1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="charts">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="sheetpage">
+  <header class="bar"><h1>Your focus time</h1><span class="gap"></span><button class="quiet" id="toggl-open" type="button">Time from Toggl</button><button class="quiet" data-pin type="button" data-icon="pin" aria-label="Stay on top"></button></header>
+  <div class="filters">
+    <div class="seg" role="group" aria-label="How much to show"><button type="button" data-span="week">Week</button><button type="button" data-span="month">Month</button><button type="button" data-span="year">Year</button><button type="button" data-span="all">All years</button></div>
+    <div class="when"><button class="quiet" id="prev" type="button" data-icon="back" aria-label="Earlier"></button><b id="period"></b><button class="quiet" id="next" type="button" data-icon="next" aria-label="Later"></button></div>
+    <label class="tick"><input type="checkbox" id="as-table"> As a table</label>
+  </div>
+  <section class="hero"><div><strong id="total"></strong><span id="total-label"></span></div><dl id="facts"></dl></section>
+  <p id="note"></p>
+  <section class="card"><h2 id="days-title"></h2><div id="days"></div></section>
+  <div class="pair"><section class="card" id="hours-card"><h2>Time of day</h2><div id="hours"></div></section><section class="card" id="projects-card"><h2>By project</h2><div id="projects"></div></section></div>
+</main>
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
+<dialog id="toggl" aria-labelledby="toggl-title">
+  <h1 id="toggl-title">Time from Toggl</h1>
+  <p>In Toggl Track, open Reports, choose the Detailed report and a year, and export it as CSV. Then choose the files here, several at once if you like, or drop them on this window. The same file twice does no harm: nothing counts double.</p>
+  <ul id="got"></ul>
+  <div class="row"><button id="toggl-drop" type="button" hidden>Remove it all</button><span class="gap"></span><button id="toggl-close" type="button">Done</button><button id="toggl-pick" class="bright" type="button">Choose files</button></div>
+  <input id="toggl-files" type="file" accept=".csv,.json,.txt" multiple hidden>
+</dialog>
+<p id="say" role="status"></p>
+<script src="common.js"></script>
+<script src="sky.js"></script>
+<script src="song.js"></script>
+<script src="charts.js"></script>
+</body>
+</html>
