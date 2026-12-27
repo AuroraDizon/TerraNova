@@ -281,6 +281,9 @@ func (a *App) look() {
 			a.store.set(k.id, place{Path: p})
 		}
 	}
+	if isFile(a.store.get("europa").Path) {
+		a.planets.joins("europa") // new in 1.8.0
+	}
 }
 
 func (a *App) setLooking(on bool) {

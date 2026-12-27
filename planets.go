@@ -168,6 +168,39 @@ func firstFour() []Planet {
 	return []Planet{{ID: "sol-light", At: inMiddle}, {ID: "mercury"}, {ID: earth}, {ID: "luna", At: earth}, {ID: "planet-x"}}
 }
 
+// joins gives an app that's new among ours a planet, once, beside our others: whoever removes it won't get it
+// again, and whoever has none of our apps finds it in the list of apps to add instead.
+func (s *Planets) joins(id string) error {
+	mark := "joined-" + id
+	if slices.Contains(s.everything().Packs, mark) {
+		return nil
+	}
+	return s.changeAll(func(u *universe) error {
+		u.Packs = append(slices.Clone(u.Packs), mark)
+		best, most := 0, 0
+		for i, x := range u.Systems {
+			if find(x.Planets, id) >= 0 {
+				return nil
+			}
+			n := 0
+			for _, p := range x.Planets {
+				if kindOf(p.ID) != nil {
+					n++
+				}
+			}
+			if n > most {
+				best, most = i, n
+			}
+		}
+		if most > 0 {
+			if l, err := with(u.Systems[best].Planets, Planet{ID: id}); err == nil { // or it's full, and it stays in the list
+				u.Systems[best].Planets = l
+			}
+		}
+		return nil
+	})
+}
+
 const vacant = "Your app" // under a placeholder
 
 // starters are placeholders for someone new, each to be given an app.

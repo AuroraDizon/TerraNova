@@ -78,6 +78,21 @@ func TestTwoLunas(t *testing.T) {
 	want(put(t, filepath.Join(d, "c", "Luna.exe"), "Luna|2.0.0", 0))
 }
 
+// Europa's program is in a folder called Windows; Windows' own, at the top of a drive, is left out.
+func TestFolderCalledWindows(t *testing.T) {
+	d := t.TempDir()
+	exe := put(t, filepath.Join(d, "Europa 1.1.3", "Windows", "Europa.exe"), "Europa", 0)
+	k := *kindOf("europa")
+	k.name, k.page = "", "Europa" // recognised by what's inside, as this is no real program
+	if got := search([]kind{k}, []root{{d, 3}}, nil, time.Now().Add(time.Minute)); len(got["europa"]) != 1 || got["europa"][0] != exe {
+		t.Error(got)
+	}
+	top := filepath.VolumeName(d) + string(filepath.Separator)
+	if !skipped(filepath.Join(top, "Windows")) || skipped(filepath.Join(d, "Windows")) {
+		t.Error("the wrong Windows folder")
+	}
+}
+
 // Browsers remember a page's icon by its address, so each version needs its own.
 func TestIconAddress(t *testing.T) {
 	if b, _ := webFS.ReadFile("web/index.html"); !strings.Contains(string(b), `href="icon-256.png?`+appVersion+`"`) {
@@ -99,6 +114,8 @@ func TestWindows(t *testing.T) {
 		{"luna", edgeClass, "Luna", true},
 		{"luna", edgeClass, "Luna - Google Chrome", false},
 		{"planet-x", edgeClass, "Planet X", true},
+		{"europa", edgeClass, "Europa", true},
+		{"europa", "EuropaPopout", "Europa, small player", false},
 	} {
 		if got := kindOf(c.id).window(c.class, c.title); got != c.want {
 			t.Errorf("%+v: %v", c, got)

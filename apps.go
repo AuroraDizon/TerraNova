@@ -1,6 +1,6 @@
 package main
 
-// Our own four apps, where they are on this PC, and finding them.
+// Our own five apps, where they are on this PC, and finding them.
 
 import (
 	"bytes"
@@ -33,7 +33,7 @@ func titled(name string) func(class, title string) bool {
 	return func(class, title string) bool { return class == edgeClass && re.MatchString(title) }
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X and Terra Nova itself are drawn in.
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa and Terra Nova itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Terra Nova's own windows, by page. Their titles are how it finds them again.
@@ -65,6 +65,7 @@ var kinds = []kind{
 		return class == "LunaClock" || class == edgeClass && title == "Luna"
 	}, "<title>Luna</title>", []string{"1.0.0", "1.1.0"}},
 	{"planet-x", "Planet X", "Game table for Dungeons & Dragons", exeName("PlanetX"), titled("Planet X"), "", nil},
+	{"europa", "Europa", "Music player and server for your own music", exeName("Europa"), titled("Europa"), "", nil},
 }
 
 func kindOf(id string) *kind {
@@ -134,7 +135,13 @@ type root struct {
 }
 
 // folders that never hold these apps and can be very big
-var skip = regexp.MustCompile(`(?i)^(\..*|\$.*|windows|windows\.old|programdata|users|program files.*|appdata|node_modules|site-packages|system volume information|recovery)$`)
+var skip = regexp.MustCompile(`(?i)^(\..*|\$.*|windows\.old|programdata|users|program files.*|appdata|node_modules|site-packages|system volume information|recovery)$`)
+
+// skipped also leaves out Windows' own folder, but not one called "Windows" in a download, which is where Europa's program is.
+func skipped(path string) bool {
+	name, up := filepath.Base(path), filepath.Dir(path)
+	return skip.MatchString(name) || strings.EqualFold(name, "windows") && filepath.Dir(up) == up
+}
 
 // is says whether a program is this app, and whether it's one of the replaced versions.
 func (k *kind) is(path string) (yes, old bool) {
@@ -188,7 +195,7 @@ func search(kinds []kind, roots []root, extra []string, until time.Time) map[str
 				return nil
 			}
 			rel, _ := filepath.Rel(r.dir, path)
-			if skip.MatchString(d.Name()) || strings.Count(rel, string(filepath.Separator)) >= r.depth {
+			if skipped(path) || strings.Count(rel, string(filepath.Separator)) >= r.depth {
 				return fs.SkipDir
 			}
 			return nil

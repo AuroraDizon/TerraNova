@@ -6,7 +6,7 @@ A window that looks like the Solless solar system page and opens the apps on thi
 - `planets.go` the solar systems (one is shown at a time) and their planets: their order, what each opens, names and pictures, in `planets.json` and the `pictures` folder; `programs_windows.go` any program on the PC: the Start menu, shortcuts, icons, open windows
 - `sites.go` planets that open a website: only http and https addresses, handed to the default browser; the site is asked once for its name and icon
 - `pack.go` ready-made planets: a folder "Planets to add" beside the program (planets.json and pngs), added once; a planet can wait for an app by name and open a page until that app is found
-- `apps.go` our own four apps and finding them; what's found is kept in `%AppData%\TerraNova\terranova.json`
+- `apps.go` our own five apps and finding them; what's found is kept in `%AppData%\TerraNova\terranova.json`
 - `update.go` looking for a new version on GitHub, checking its signature and putting it in place; `tools/signrelease` signs one (the private key is never in this folder)
 - `timer.go` the timer, which goes on when windows are closed; `timelog.go` the time worked; `toggl.go` reading Toggl's files (Detailed and Summary CSV, JSON)
 - `focus.go` what the timer's windows ask for, and where windows are; `song.go` the song and sounds; `writing.go` ideas and hansei; `files.go` saving, with a copy a day in `backup`; `chime.go` the bell
@@ -16,7 +16,7 @@ A window that looks like the Solless solar system page and opens the apps on thi
 
 `app.js` works out the orbits: it tries many arrangements and takes the one where no planet or name touches another during a turn. `tools/ring.py` (Blender's `bpy`) and `tools/rings.py` make the metal rings and the plain sun. `tools/planets.py` draws the sets of planets in `web/img/planets/` (see its CREDITS.txt); `tools/licenses.sh` gathers all licenses in `web/licenses.txt`, which "Credits" shows. The logo's Earth is drawn from Natural Earth's maps (public domain).
 
-Someone who had a version before 1.5.0 and never changed a planet keeps the planets it had then: Sol Light, Mercury, Luna and Planet X.
+Someone who had a version before 1.5.0 and never changed a planet keeps the planets it had then: Sol Light, Mercury, Luna and Planet X. Europa, new in 1.8.0, joins our other apps once when it is on the PC (`joins` in `planets.go`).
 
 The page never says what to run: only what Windows' file chooser gave, an entry of the list the program made, or a web address that `siteOf` checked can be opened.
 
@@ -30,7 +30,7 @@ The logos in `web/img/`, `web/icon-256.png` and `terranova.ico` come from each a
 Build:
 
     python3 tools/icofix.py terranova.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py terranova.ico 1.7.1            # only after changing the icon or version
+    python3 tools/winres.py terranova.ico 1.8.0            # only after changing the icon or version
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o TerraNova.exe .
 
 The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:

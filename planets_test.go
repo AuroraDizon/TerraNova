@@ -319,6 +319,39 @@ func TestNeverChanged(t *testing.T) {
 	}
 }
 
+// Europa joins our other apps once, and stays away when it's removed.
+func TestJoins(t *testing.T) {
+	d := t.TempDir()
+	const mine = `{"systems":[{"id":"w","name":"Work","planets":[{"id":"earth"},{"id":"x","name":"X","path":"/x"}]},{"id":"m","name":"Mine","planets":[{"id":"sol-light","at":"sun"},{"id":"earth"},{"id":"luna","name":"Clock","at":"earth"}]}],"now":"w","packs":["other"]}`
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(mine), 0o600)
+	s := openPlanets(d)
+	names := func(l []Planet) (out string) {
+		for _, p := range l {
+			out += p.title() + "@" + p.At + " "
+		}
+		return
+	}
+	if err := s.joins("europa"); err != nil {
+		t.Fatal(err)
+	}
+	u := openPlanets(d).everything()
+	if got := names(u.Systems[1].Planets); got != "Sol Light@sun Terra Nova@ Clock@earth Europa@ " || len(u.Systems[0].Planets) != 2 || u.Now != "w" || len(u.Packs) != 2 {
+		t.Fatalf("%s %+v", got, u)
+	}
+	s.changeAll(func(u *universe) error { u.Now = "m"; return nil })
+	if err := s.remove("europa"); err != nil {
+		t.Fatal(err)
+	}
+	if s = openPlanets(d); s.joins("europa") != nil || find(s.all(), "europa") >= 0 {
+		t.Error("it came back")
+	}
+	// nobody's placeholders make way for it
+	n := openPlanets(t.TempDir())
+	if n.joins("europa"); find(n.all(), "europa") >= 0 || len(n.all()) != 6 {
+		t.Error(names(n.all()))
+	}
+}
+
 func TestSomeoneNew(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses the stand-ins")
