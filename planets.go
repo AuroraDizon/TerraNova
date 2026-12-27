@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	earth      = "earth" // the timer's planet, which always stays
+	earth      = "earth" // Terra Nova itself: its settings, or the timer when that's on. It always stays
 	inMiddle   = "sun"
 	maxOnRing  = 10 // planets round the sun; more go round another planet
 	maxMoons   = 3
@@ -142,7 +142,7 @@ func openPlanets(dir string) *Planets {
 			}
 		}
 		if find(l, earth) < 0 {
-			l = append(l, Planet{ID: earth}) // the timer is in every system
+			l = append(l, Planet{ID: earth}) // Terra Nova is in every system
 		}
 		x.Planets = settle(l)
 	}
@@ -545,7 +545,7 @@ func (s *Planets) remove(id string) error {
 			return nil, errGone
 		}
 		if id == earth {
-			return nil, errors.New("The Earth holds your timer, so it stays.")
+			return nil, errors.New("The Earth is Terra Nova itself, so it stays.")
 		}
 		return slices.Delete(l, i, i+1), nil
 	})
@@ -1160,7 +1160,10 @@ func (a *App) planetState() (list []map[string]any, left []map[string]string) {
 		k := kindOf(p.ID)
 		switch {
 		case p.ID == earth:
-			m["about"], m["found"] = "Focus timer, charts of your time, ideas and hansei", true
+			m["about"], m["found"] = "Terra Nova's settings", true
+			if a.choices.timer() {
+				m["about"] = "Focus timer, charts of your time, ideas and hansei"
+			}
 		case k != nil:
 			at := a.store.get(k.id).Path
 			m["about"], m["path"], m["found"], m["looked"] = k.about, at, isFile(at), true

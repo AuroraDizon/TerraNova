@@ -412,3 +412,24 @@ func TestSounds(t *testing.T) {
 		t.Errorf("not remembered: %+v", s)
 	}
 }
+
+// The timer is off until someone turns it on, and turning it off again leaves nothing going unseen.
+func TestTimerSwitch(t *testing.T) {
+	d := t.TempDir()
+	a := newApp(d, "")
+	if a.choices.timer() || !strings.Contains(string(a.state()), `"timerOn":false`) {
+		t.Fatal("on for someone new")
+	}
+	if c, _ := post(t, a, "use-timer?on=1", nil); c != 200 || !openChoices(d).timer() {
+		t.Fatal("not kept", c)
+	}
+	a.choices.setLooks(false)
+	a.clock.do("play", 0)
+	a.song.playing = true
+	if c, _ := post(t, a, "use-timer?on=0", nil); c != 200 || a.clock.running() || a.song.playing {
+		t.Fatal("something goes on", c)
+	}
+	if c := openChoices(d); c.timer() || c.looks() {
+		t.Fatal("the switches got mixed up")
+	}
+}

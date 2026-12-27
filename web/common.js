@@ -46,7 +46,7 @@ const watchers = [];
 function watch(fn){ watchers.push(fn); if (state) fn(state); }
 {
   const line = new SharedWorker("/live.js").port;
-  line.onmessage = e => { state = JSON.parse(e.data); if (state.leaving) return close(); for (const fn of watchers) fn(state); };
+  line.onmessage = e => { state = JSON.parse(e.data); if (state.leaving || page === "timer" && !state.timerOn) return close(); for (const fn of watchers) fn(state); };
 }
 
 /* Windows of their own, and staying on top of other apps. */

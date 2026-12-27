@@ -162,7 +162,7 @@ const system = (() => {
           if (x.id === "earth") el.id = "earth"; else $("time", el).remove();
           el.dataset.id = x.id;
           p = {el, id: x.id, moons: [], wide: 0};
-          el.onclick = () => x.id === "earth" ? focusOn() : start(x.id);
+          el.onclick = () => x.id !== "earth" ? start(x.id) : state.timerOn ? focusOn() : openAt(() => edit("earth"));
           el.oncontextmenu = () => { openAt(() => edit(x.id)); };
         }
         if (p.at !== x.at || p.name !== x.name) p.wide = 0;
@@ -190,7 +190,7 @@ const system = (() => {
 const bare = make("button", {type: "button", className: "body sun", onclick: () => openAt(() => part("add"))},
   make("span", {className: "pic"}, make("img", {src: "img/sun.webp", alt: ""})), make("b", {textContent: "The sun"}), make("span", {className: "tip", textContent: "It doesn't open anything yet. Click to add an app."}));
 
-/* Behind the Earth is the timer. */
+/* Behind the Earth is the timer, when it's turned on in the Earth's settings. */
 function view(name){
   document.body.dataset.view = name;
   $("#system").inert = name !== "planets"; $("#focus").inert = name !== "focus";
@@ -200,7 +200,7 @@ function focusOn(){ view("focus"); $("#play").focus({focusVisible: false}); }
 $("#back").onclick = () => view("planets");
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.dataset.view === "focus" && !$("[popover]:popover-open")) view("planets"); });
 setInterval(() => {
-  const t = state?.timer, s = t && !t.ready && !t.done ? clock(left(t)) : "", el = $("#earth time");
+  const t = state?.timer, s = state?.timerOn && !t.ready && !t.done ? clock(left(t)) : "", el = $("#earth time");
   if (el && el.textContent !== s) el.textContent = s;
 }, 250);
 
@@ -267,7 +267,7 @@ function showList(){
     li.classList.toggle("goes-round", !!p.at && p.at !== "sun");
     dress($(".pic", li), p);
     $("b", li).textContent = p.name;
-    const where = $(".path", li), text = p.id === "earth" ? "Your focus timer" : p.placeholder ? "A placeholder: nothing yet" : p.found ? p.path : state.looking && p.looked ? "Looking…" : p.path ? "Not there any more: " + p.path : "Not found yet";
+    const where = $(".path", li), text = p.id === "earth" ? (state.timerOn ? "Your focus timer" : "Settings") : p.placeholder ? "A placeholder: nothing yet" : p.found ? p.path : state.looking && p.looked ? "Looking…" : p.path ? "Not there any more: " + p.path : "Not found yet";
     where.textContent = where.title = text;
     const near = order.filter(q => q.at === p.at), n = near.indexOf(p);
     for (const b of li.querySelectorAll("[data-by]")) {
@@ -327,8 +327,11 @@ function showEdit(){
   if (p.ring) $("#look-at").dataset.metal = p.ring; else delete $("#look-at").dataset.metal;
   const name = $("#its-name"), timer = p.id === "earth";
   if (document.activeElement !== name || !name.value) name.value = p.name;
-  $("#its-app output").textContent = timer ? "Your focus timer" : p.placeholder ? "Nothing yet" : p.found ? p.path : "Not found yet";
-  $("#its-choose").hidden = timer; $("#its-choose").textContent = p.placeholder ? "Choose what it opens" : "Change";
+  $("#its-timer").hidden = !timer; $("#its-app").hidden = timer;
+  $("#its-timer input").checked = state.timerOn;
+  $("#its-timer small").textContent = state.timerOn ? `Click ${p.name} to open it. To come back here, right-click ${p.name}.` : "An hourglass to work by, with sounds, charts, ideas and hansei.";
+  $("#its-app output").textContent = p.placeholder ? "Nothing yet" : p.found ? p.path : "Not found yet";
+  $("#its-choose").textContent = p.placeholder ? "Choose what it opens" : "Change";
   $("#its-own").textContent = p.builtIn ? "Its own logo" : p.site ? "The website's icon" : "The app's icon"; $("#its-own").hidden = p.placeholder || p.builtIn && p.ownPicture && !p.ring;
   showRings($("#its-ring"), p, c => tell(`ring?id=${editing}&color=${c}`));
   const where = $("#its-place select"), others = state.planets.filter(q => q.at === "" && q.id !== p.id);
@@ -342,6 +345,7 @@ function showEdit(){
   where.value = p.at;
   $("#its-remove").style.visibility = timer ? "hidden" : "";
 }
+$("#its-timer input").onchange = e => tell("use-timer?on=" + +e.target.checked).then(showEdit);
 $("#its-name").onchange = e => tell("name?id=" + editing, e.target.value).then(showEdit);
 $("#its-name").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 $("#its-choose").onclick = () => { const id = editing; part("add", id); fromEdit = true; };
@@ -487,4 +491,4 @@ function showNews(){
   go.onclick = () => tell(u.easy ? "update" : "update-page"); wait.onclick = () => { later = u.version; box.hidden = true; };
 }
 
-watch(() => { showNews(); system.show(state.planets); showSystems(); showList(); if (editing) showEdit(); if (changing) showSystem(); });
+watch(() => { if (!state.timerOn && document.body.dataset.view === "focus") view("planets"); showNews(); system.show(state.planets); showSystems(); showList(); if (editing) showEdit(); if (changing) showSystem(); });

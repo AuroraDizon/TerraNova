@@ -1,37 +1,81 @@
+<p align="center"><img src="docs/screenshots/logo.png" width="180" alt="Terra Nova's logo: the Earth at night with the sun rising behind it, in a polished blue ring"></p>
+
 # Terra Nova
 
-A window that looks like the Solless solar system page and opens the apps on this PC. It starts with placeholder planets, or an empty sky; each opens any program or website you choose, with a planet from the sets, the program's icon or your own picture, in a metal ring or not, and any text under it. Behind the Earth is a focus timer: an hourglass, sounds to work to, charts of the time worked, and writing boxes for ideas and a weekly hansei.
+**A solar system on your PC, where every planet opens an app, a game or a website.** Put your favorite
+app in the middle as the sun, let the others travel round it, and click one to open it. If it's already
+open, its window comes to the front.
 
-- `main.go` starting up, one copy at a time; `web.go` the window's side (a web server only this PC can reach, with a one-time ticket)
-- `planets.go` the solar systems (one is shown at a time) and their planets: their order, what each opens, names and pictures, in `planets.json` and the `pictures` folder; `programs_windows.go` any program on the PC: the Start menu, shortcuts, icons, open windows
-- `sites.go` planets that open a website: only http and https addresses, handed to the default browser; the site is asked once for its name and icon
-- `pack.go` ready-made planets: a folder "Planets to add" beside the program (planets.json and pngs), added once; a planet can wait for an app by name and open a page until that app is found
-- `apps.go` our own five apps and finding them; what's found is kept in `%AppData%\TerraNova\terranova.json`
-- `update.go` looking for a new version on GitHub, checking its signature and putting it in place; `tools/signrelease` signs one (the private key is never in this folder)
-- `timer.go` the timer, which goes on when windows are closed; `timelog.go` the time worked; `toggl.go` reading Toggl's files (Detailed and Summary CSV, JSON)
-- `focus.go` what the timer's windows ask for, and where windows are; `song.go` the song and sounds; `writing.go` ideas and hansei; `files.go` saving, with a copy a day in `backup`; `chime.go` the bell
-- `pins_windows.go` keeps the taskbar button, and other shortcuts to Terra Nova, on the newest copy and its logo
-- `win_windows.go` everything asked of Windows; `win_other.go` stand-ins so it also builds elsewhere for testing
-- `web/` the windows: `index.html` (main), `timer.html`, `charts.html`, `ideas.html`, `hansei.html`. They share one line to the program (`live.js`), and one of them plays the sounds (`song.js`). `hourglass.js` draws the sand between the two pictures that `tools/hourglass.py` makes (Blender's `bpy`); `tools/sounds.py` makes `web/sounds/` (see its CREDITS.txt). `app.js`, `sky.js` (the stars) and the planets, copied from the website
+Terra Nova is the Earth in the [Solless system of apps](https://auroradizon.github.io), next to
+[Sol Light](https://github.com/AuroraDizon/SolLight), the sun, and [Luna](https://github.com/AuroraDizon/Luna), its moon.
 
-`app.js` works out the orbits: it tries many arrangements and takes the one where no planet or name touches another during a turn. `tools/ring.py` (Blender's `bpy`) and `tools/rings.py` make the metal rings and the plain sun. `tools/planets.py` draws the sets of planets in `web/img/planets/` (see its CREDITS.txt); `tools/licenses.sh` gathers all licenses in `web/licenses.txt`, which "Credits" shows. The logo's Earth is drawn from Natural Earth's maps (public domain).
+> **Public beta.** Terra Nova works, but it's new. Expect rough edges, and please
+> [report what you find](#reporting-problems).
 
-Someone who had a version before 1.5.0 and never changed a planet keeps the planets it had then: Sol Light, Mercury, Luna and Planet X. Europa, new in 1.8.0, joins our other apps once when it is on the PC (`joins` in `planets.go`).
+![Sol Light as the sun, with Mercury, Terra Nova, Europa and Planet X on their orbits and Luna going round Terra Nova](docs/screenshots/system.jpg)
 
-The page never says what to run: only what Windows' file chooser gave, an entry of the list the program made, or a web address that `siteOf` checked can be opened.
+## A look around
 
-One of our own apps is recognised by its file name and the product name inside the program (or, for the first Luna, which has none, by its page title). The newest copy wins, unless one was chosen by hand.
-An app whose window is already open is brought forward instead of being started again.
+| | |
+|---|---|
+| ![A second solar system with a blue star and made-up games](docs/screenshots/games.jpg) | ![A choice of planets](docs/screenshots/planets.jpg) |
+| **More than one sky.** Make one for work and one for games, and flip between them. | **33 planets, moons and stars,** or your own pictures, in rings of polished metal. |
+| ![An hourglass with purple sand](docs/screenshots/timer.jpg) | ![Charts of the time worked](docs/screenshots/charts.jpg) |
+| **A focus timer,** if you want one. It's off until you turn it on. | **Charts** of the time you worked. |
 
-The window is Microsoft Edge (or Chrome) in app mode, with its own profile in `%LocalAppData%\TerraNova`.
+<sub>The games and projects in these pictures are made up.</sub>
 
-The logos in `web/img/`, `web/icon-256.png` and `terranova.ico` come from each app's own logo files.
+## Download
 
-Build:
+Get **Terra.Nova.for.Windows.zip** from the [newest release](https://github.com/AuroraDizon/TerraNova/releases/latest).
 
-    python3 tools/icofix.py terranova.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py terranova.ico 1.8.0            # only after changing the icon or version
-    GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o TerraNova.exe .
+You need 64-bit Windows 10 or 11 with Microsoft Edge (Windows comes with it) or Google Chrome.
 
-The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:
-`TERRANOVA_TEST=/some/folder go run . -no-window -data /tmp/t` prints an address that works once. `TERRANOVA_PROGRAMS` is a folder to list as the Start menu there, `TERRANOVA_PICK` the file the chooser gives.
+**Windows will warn you** that the app is from an unknown publisher ("Windows protected your PC").
+That's because Terra Nova isn't signed with a paid certificate, not because something is wrong. Press
+**More info**, then **Run anyway**. Some antivirus programs are also wary of new programs written in
+Go. All the source code is here if you'd like to check it or [build it yourself](BUILDING.md).
+
+## Getting started
+
+1. Unzip the download somewhere it can stay, and double-click `TerraNova.exe`.
+2. The first planets are placeholders. Click one to choose the app or website it opens, or choose
+   **Start with an empty sky** in the welcome note.
+3. Right-click a planet to change its picture, ring, text and place. The gear in the corner lists them all
+   and has **Add an app**.
+4. The small logos in the bottom left corner are your solar systems. The **+** makes a new one.
+
+**The focus timer:** click the Earth and turn on **Focus timer**. From then on a click on the Earth opens
+the timer, and a right-click opens its settings. It has background sounds, projects, charts, a box for
+ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
+
+**The Solless apps** (Sol Light, Mercury, Luna, Europa and Planet X) are found by themselves when they're on
+your PC, and are in the list in **Add an app**.
+
+**Updates:** Terra Nova checks this project's releases when you open it and twice a day while it's open,
+and tells you when there's a new version. One click installs it. You can turn the check off in the gear.
+
+## Privacy
+
+No accounts, no ads, no tracking. Terra Nova asks GitHub for new versions, and asks a website you add for
+its name and icon. That's all. Your planets, time and writing stay on your PC, in `%AppData%\TerraNova`.
+There's more in [SECURITY.md](SECURITY.md).
+
+## Known problems in the beta
+
+- **Not signed on Windows**, so Windows warns on first start (see [Download](#download)).
+- **Windows only** for now, and **English only**.
+- **Not tried much yet:** Microsoft Store apps and big games as planets. Tell us how it goes.
+
+## Reporting problems
+
+- **On GitHub:** [open an issue](https://github.com/AuroraDizon/TerraNova/issues). Say which version
+  (in the gear, near the bottom) and what you did just before.
+- **Chat with us** on [Discord](https://discord.gg/v7X4qz9tAx).
+- **Security problems:** please don't post them in public. See [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT, by Solless. See [LICENSE](LICENSE). Some things in Terra Nova keep their own licenses, all listed in
+[web/licenses.txt](web/licenses.txt): the maps on the [planets](web/img/planets/CREDITS.txt), some of the
+[sounds](web/sounds/CREDITS.txt), and the fonts.

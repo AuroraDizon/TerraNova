@@ -314,7 +314,7 @@ func (a *App) state() []byte {
 	}
 	a.mu.Unlock()
 	planets, gone := a.planetState()
-	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "leaving": leaving, "gone": gone, "version": appVersion, "timer": a.clock.state(), "pins": a.frames.pinned(), "song": a.song.state()})
+	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "timerOn": a.choices.timer(), "leaving": leaving, "gone": gone, "version": appVersion, "timer": a.clock.state(), "pins": a.frames.pinned(), "song": a.song.state()})
 	return b
 }
 
