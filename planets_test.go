@@ -331,7 +331,7 @@ func TestJoins(t *testing.T) {
 		}
 		return
 	}
-	if err := s.joins("europa"); err != nil {
+	if err := s.joins("europa", "/e"); err != nil {
 		t.Fatal(err)
 	}
 	u := openPlanets(d).everything()
@@ -342,12 +342,12 @@ func TestJoins(t *testing.T) {
 	if err := s.remove("europa"); err != nil {
 		t.Fatal(err)
 	}
-	if s = openPlanets(d); s.joins("europa") != nil || find(s.all(), "europa") >= 0 {
+	if s = openPlanets(d); s.joins("europa", "/e") != nil || find(s.all(), "europa") >= 0 {
 		t.Error("it came back")
 	}
 	// nobody's placeholders make way for it
 	n := openPlanets(t.TempDir())
-	if n.joins("europa"); find(n.all(), "europa") >= 0 || len(n.all()) != 6 {
+	if n.joins("europa", "/e"); find(n.all(), "europa") >= 0 || len(n.all()) != 6 {
 		t.Error(names(n.all()))
 	}
 }
@@ -437,5 +437,30 @@ func TestSomeoneNew(t *testing.T) {
 	do("system-fill?id="+id+"&with=placeholders", "", 200)
 	if len(a.planets.all()) != 6 || a.planets.everything().Welcome {
 		t.Error(order(a))
+	}
+}
+
+// Pallas goes right behind the Earth, and a planet that was made for it by hand becomes it.
+func TestPallasJoins(t *testing.T) {
+	names := func(l []Planet) (out string) {
+		for _, p := range l {
+			out += p.ID + "/" + p.Name + "@" + p.At + " "
+		}
+		return
+	}
+	for mine, want := range map[string]string{
+		`{"id":"sol-light","at":"sun"},{"id":"mercury"},{"id":"earth"},{"id":"luna","at":"earth"},{"id":"europa"}`:                                     "sol-light/@sun mercury/@ earth/@ pallas/@ luna/@earth europa/@ ",
+		`{"id":"mercury"},{"id":"q","name":"Pallas","path":"X:/P/Pallas.exe","pic":"a.png"},{"id":"earth"},{"id":"m","name":"M","path":"/m","at":"q"}`: "mercury/@ pallas/@ earth/@ m/M@pallas ",
+		`{"id":"mercury"},{"id":"earth"},{"id":"q","name":"My voice","path":"x:/p/pallas.exe","at":"earth","icon":"moon-pearl"}`:                       "mercury/@ earth/@ pallas/My voice@earth ",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+mine+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("pallas", "X:/P/Pallas.exe"); err != nil {
+			t.Fatal(err)
+		}
+		if got := names(openPlanets(d).all()); got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
 	}
 }

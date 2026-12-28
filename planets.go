@@ -169,19 +169,33 @@ func firstFour() []Planet {
 }
 
 // joins gives an app that's new among ours a planet, once, beside our others: whoever removes it won't get it
-// again, and whoever has none of our apps finds it in the list of apps to add instead.
-func (s *Planets) joins(id string) error {
+// again, and whoever has none of our apps finds it in the list of apps to add instead. Planets that already open its
+// program become it. Pallas goes beside the Earth, so that the asteroid belt lies between the inner and outer planets.
+func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
 		return nil
 	}
 	return s.changeAll(func(u *universe) error {
 		u.Packs = append(slices.Clone(u.Packs), mark)
-		best, most := 0, 0
+		best, most, there := 0, 0, false
 		for i, x := range u.Systems {
-			if find(x.Planets, id) >= 0 {
-				return nil
+			if j := slices.IndexFunc(x.Planets, func(p Planet) bool { return p.Path != "" && strings.EqualFold(p.Path, exe) }); j >= 0 && find(x.Planets, id) < 0 {
+				old := x.Planets[j]
+				x.Planets[j] = Planet{ID: id, At: old.At}
+				if !strings.EqualFold(old.Name, kindOf(id).name) {
+					x.Planets[j].Name = old.Name
+				}
+				if old.Own || old.Icon != "" {
+					x.Planets[j].Look = old.Look
+				}
+				for m := range x.Planets {
+					if x.Planets[m].At == old.ID {
+						x.Planets[m].At = id
+					}
+				}
 			}
+			there = there || find(x.Planets, id) >= 0
 			n := 0
 			for _, p := range x.Planets {
 				if kindOf(p.ID) != nil {
@@ -192,8 +206,11 @@ func (s *Planets) joins(id string) error {
 				best, most = i, n
 			}
 		}
-		if most > 0 {
+		if most > 0 && !there {
 			if l, err := with(u.Systems[best].Planets, Planet{ID: id}); err == nil { // or it's full, and it stays in the list
+				if n := len(l) - 1; id == "pallas" && l[n].At == "" {
+					l = slices.Insert(l[:n:n], find(l, earth)+1, l[n])
+				}
 				u.Systems[best].Planets = l
 			}
 		}

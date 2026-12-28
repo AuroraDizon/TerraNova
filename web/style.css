@@ -17,6 +17,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #system{position:fixed;inset:0;overflow:hidden;transition:opacity .4s,scale .6s,visibility .4s}
 [data-view=focus] #system{opacity:0;visibility:hidden;scale:1.25}
 .orbit{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid #c9d0e045;border-radius:50%}
+#belt{position:absolute;inset:0;pointer-events:none}
 .body{position:absolute;left:50%;top:50%;padding:0;border:0;background:none}
 .sun{width:var(--s);height:var(--s);translate:-50% -50%;border-radius:50%;z-index:5;box-shadow:0 0 50px 12px #d98a2c70,0 0 130px 50px #b8691c40}
 .sun:focus-visible{border-radius:50%}
@@ -48,6 +49,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 [data-id=mercury]:not([data-metal]){--glow:#e6c07a50}
 [data-id=planet-x]:not([data-metal]){--glow:#e0404a50}
 [data-id=europa]:not([data-metal]){--glow:#8a7cf060}
+/* Pallas isn't round */
+[data-id=pallas]:not([data-metal]) .pic{box-shadow:none;border-radius:0}
+[data-id=pallas]:not([data-metal]) .pic>img{border-radius:0;object-fit:contain}
 [data-id=earth]:not([data-metal]){--glow:#5a8cff60}
 #earth time{font:calc(var(--name)*.86)/1.2 Garamond,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#d8c2ff;text-shadow:0 0 6px var(--night),0 0 2px var(--night)}
 #earth time:empty{display:none}

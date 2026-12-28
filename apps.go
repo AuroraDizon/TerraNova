@@ -1,6 +1,6 @@
 package main
 
-// Our own five apps, where they are on this PC, and finding them.
+// Our own six apps, where they are on this PC, and finding them.
 
 import (
 	"bytes"
@@ -33,7 +33,7 @@ func titled(name string) func(class, title string) bool {
 	return func(class, title string) bool { return class == edgeClass && re.MatchString(title) }
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa and Terra Nova itself are drawn in.
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas and Terra Nova itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Terra Nova's own windows, by page. Their titles are how it finds them again.
@@ -66,6 +66,7 @@ var kinds = []kind{
 	}, "<title>Luna</title>", []string{"1.0.0", "1.1.0"}},
 	{"planet-x", "Planet X", "Game table for Dungeons & Dragons", exeName("PlanetX"), titled("Planet X"), "", nil},
 	{"europa", "Europa", "Music player and server for your own music", exeName("Europa"), titled("Europa"), "", nil},
+	{"pallas", "Pallas", "Dictation: writes down what you say", exeName("Pallas"), titled("Pallas"), "", nil},
 }
 
 func kindOf(id string) *kind {

@@ -22,6 +22,8 @@ function dress(pic, p){
 const system = (() => {
   const root = $("#system"), orbits = [], TAU = Math.PI * 2;
   let W, H, now, turn = 0, last = 0;
+  const rocks = make("canvas", {id: "belt"}), belt = makeBelt(rocks, "img/rocks.webp", () => now && place());
+  root.prepend(rocks);
 
   // where everything is after a turn, from the middle of the window
   function at(s, turn){
@@ -65,11 +67,14 @@ const system = (() => {
   }
   function sizes(ring, moons, f){
     const n = ring.length, k = Math.max(.55, Math.min(1.7, W / 1180, H / 760)) * f, usual = n === 3;
-    const px = i => (usual ? [74, 96, 98][i] : 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
+    const px = i => (usual ? [74, 96, 98][i] : ring[i].id === "pallas" ? 78 : 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
     // the outermost planet and its name just fit inside the window
     const wide = Math.max(98 * .64 * k, ...ring.map(p => p.wide * name / 2)), sun = 168 * k;
-    const fx = i => usual ? [.43, .7, 1][i] : n < 3 ? [n === 1 ? .7 : .6, 1][i] : (n > 4 ? .36 : .43) + (n > 4 ? .64 : .57) * i / (n - 1);
-    const fy = i => usual ? [.6, .71, 1][i] : n < 3 ? [n === 1 ? .74 : .65, 1][i] : .56 + .44 * (i / (n - 1)) ** 1.3;
+    const far = [0]; // from ring to ring; those beside the asteroid belt are further away
+    for (let i = 1; i < n; i++) far.push(far[i - 1] + (ring[i].id === "pallas" || ring[i - 1].id === "pallas" ? 1.8 : 1));
+    const step = i => far[i] / far[n - 1];
+    const fx = i => usual ? [.43, .7, 1][i] : n < 3 ? [n === 1 ? .7 : .6, 1][i] : (n > 4 ? .36 : .43) + (n > 4 ? .64 : .57) * step(i);
+    const fy = i => usual ? [.6, .71, 1][i] : n < 3 ? [n === 1 ? .74 : .65, 1][i] : .56 + .44 * step(i) ** 1.3;
     let rx = W / 2 - wide - 20, ry = H / 2 - 98 * k / 2 - 38;
     const near = Math.max(...ring.map((p, i) => p.moons.length ? px(i) : 0)), moon = {rx: 122 * k, ry: usual ? 104 * k : near / 2 + 56 * k, px: 46 * k, down: 14 * k};
     ring.forEach((p, i) => { // moons stay inside the window too
@@ -119,9 +124,17 @@ const system = (() => {
       orbits[i].classList.toggle("moon", !!o.of); orbits[i].of = o.of;
     });
     root.style.setProperty("--name", now.name + "px");
+    lay();
     for (const x of at(now, 0)) x.p.el.style.setProperty("--s", x.s + "px");
     $(".sun", root).style.setProperty("--s", now.sun + "px");
     place();
+  }
+  // the asteroid belt, along the orbit of Pallas: as wide as the orbits beside it leave room for
+  function lay(){
+    const i = now.ring.findIndex(p => p.id === "pallas"), o = now.size[i];
+    if (!o) return belt.clear();
+    const near = way => Math.min(70 * now.k, ...[i - 1, i + 1].filter(j => now.size[j]).map(j => Math.abs(now.size[j][way] - o[way]) * .62));
+    belt.lay(W, H, o.rx, o.ry, near("rx"), near("ry"), now.k);
   }
   function place(){
     const all = at(now, turn);
@@ -134,6 +147,7 @@ const system = (() => {
       el.classList.toggle("above", !!up); // a moon's name stays clear of its planet
       el.style.zIndex = of ? up ? 5 : 7 : ""; // behind its planet, and in front
     }
+    belt.draw(turn);
     for (const o of orbits) if (o.of) { const c = all.find(x => x.p === o.of); o.style.transform = `translate(${c.x}px,${c.y + now.moon.down}px)`; }
   }
   function move(t){

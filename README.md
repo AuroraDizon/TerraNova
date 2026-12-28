@@ -12,7 +12,7 @@ Terra Nova is the Earth in the [Solless system of apps](https://auroradizon.gith
 > **Public beta.** Terra Nova works, but it's new. Expect rough edges, and please
 > [report what you find](#reporting-problems).
 
-![Sol Light as the sun, with Mercury, Terra Nova, Europa and Planet X on their orbits and Luna going round Terra Nova](docs/screenshots/system.jpg)
+![Sol Light as the sun, with Mercury, Terra Nova, Europa and Planet X on their orbits, Luna going round Terra Nova, and Pallas in the asteroid belt](docs/screenshots/system.jpg)
 
 ## A look around
 
@@ -49,8 +49,9 @@ Go. All the source code is here if you'd like to check it or [build it yourself]
 the timer, and a right-click opens its settings. It has background sounds, projects, charts, a box for
 ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
-**The Solless apps** (Sol Light, Mercury, Luna, Europa and Planet X) are found by themselves when they're on
-your PC, and are in the list in **Add an app**.
+**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas and Planet X) are found by themselves when they're on
+your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
+asteroid belt of its own.
 
 **Updates:** Terra Nova checks this project's releases when you open it and twice a day while it's open,
 and tells you when there's a new version. One click installs it. You can turn the check off in the gear.
