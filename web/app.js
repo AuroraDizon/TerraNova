@@ -67,7 +67,7 @@ const system = (() => {
   }
   function sizes(ring, moons, f){
     const n = ring.length, k = Math.max(.55, Math.min(1.7, W / 1180, H / 760)) * f, usual = n === 3;
-    const px = i => (usual ? [74, 96, 98][i] : {pallas: 78, jupitoria: 104}[ring[i].id] || 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
+    const px = i => (ring[i].id === "plutonia" ? 64 : usual ? [74, 96, 98][i] : {pallas: 78, jupitoria: 104}[ring[i].id] || 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
     // the outermost planet and its name just fit inside the window
     const wide = Math.max(98 * .64 * k, ...ring.map(p => p.wide * name / 2)), sun = 168 * k;
     const far = [0]; // from ring to ring; those beside the asteroid belt are further away
