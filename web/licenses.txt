@@ -119,10 +119,8 @@ by Mars Global Surveyor's laser (MOLA), public domain.
 
 Terra Nova's own logo
 
-The Earth in it was drawn from Natural Earth's maps (land, relief, cities and lakes), which are in the
-public domain. https://www.naturalearthdata.com
-The stars are where they are in the sky, from d3-celestial (https://github.com/ofrohn/d3-celestial,
-BSD 3-Clause, Copyright (c) 2015, Olaf Frohn).
+The Earth and its clouds come from NASA Goddard Space Flight Center's Blue Marble (Reto Stockli), public
+domain. The city lights were drawn from Natural Earth's maps, public domain. https://www.naturalearthdata.com
 
 
 ======== Sounds ========

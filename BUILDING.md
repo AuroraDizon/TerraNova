@@ -30,7 +30,7 @@ The logos in `web/img/`, `web/icon-256.png` and `terranova.ico` come from each a
 Build:
 
     python3 tools/icofix.py terranova.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py terranova.ico 1.14.0            # only after changing the icon or version
+    python3 tools/winres.py terranova.ico 1.14.1            # only after changing the icon or version
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o TerraNova.exe .
 
 The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:
@@ -42,4 +42,4 @@ Terra Nova is MIT licensed, so you're welcome to fork it, change it and share yo
 
 1. `go run ./tools/signrelease -newkey update.key` makes a key and prints its public half. Keep `update.key` private and backed up.
 2. Put your repository and the public half at the top of `update.go`.
-3. For each release, run `go run ./tools/signrelease -key update.key -version 1.14.0 -out release TerraNova.exe` and add `TerraNova.exe`, `TerraNova-update.json` and `TerraNova-update.json.sig` to a release tagged `v1.14.0`. Releases marked "pre-release" aren't seen.
+3. For each release, run `go run ./tools/signrelease -key update.key -version 1.14.1 -out release TerraNova.exe` and add `TerraNova.exe`, `TerraNova-update.json` and `TerraNova-update.json.sig` to a release tagged `v1.14.1`. Releases marked "pre-release" aren't seen.
