@@ -552,7 +552,7 @@ func TestMarsJoins(t *testing.T) {
 	}
 }
 
-// Venus goes between Mercury and the Earth, whatever joined before; without an Earth on a ring she's the outermost.
+// Venus goes between Mercury and the Earth, whatever joined before; without an Earth on a ring it's the outermost.
 func TestVenusJoins(t *testing.T) {
 	for in, want := range map[string]string{
 		`{"id":"mercury"},{"id":"earth"},{"id":"luna","at":"earth"},{"id":"mars"},{"id":"pallas"},{"id":"planet-x"}`: "mercury venus earth mars pallas planet-x",
@@ -577,7 +577,7 @@ func TestVenusJoins(t *testing.T) {
 		}
 		s.remove("venus")
 		if s.joins("venus", "X:/P/Venus.exe"); find(s.all(), "venus") >= 0 {
-			t.Error("she came back")
+			t.Error("it came back")
 		}
 	}
 }
