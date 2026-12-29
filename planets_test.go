@@ -524,3 +524,30 @@ func TestPlutoniaJoins(t *testing.T) {
 		}
 	}
 }
+
+// Mars goes just outside the Earth, inside the belt of Pallas, whichever of the two comes first.
+func TestMarsJoins(t *testing.T) {
+	for _, order := range [][]string{{"pallas", "mars"}, {"mars", "pallas"}} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[{"id":"mercury"},{"id":"earth"},{"id":"luna","at":"earth"},{"id":"planet-x"}]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		for _, id := range order {
+			if err := s.joins(id, "X:/P/"+id+".exe"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		var ring []string
+		for _, p := range openPlanets(d).all() {
+			if p.At == "" {
+				ring = append(ring, p.ID)
+			}
+		}
+		if got := strings.Join(ring, " "); got != "mercury earth mars pallas planet-x" {
+			t.Errorf("%v: %s", order, got)
+		}
+		s.remove("mars")
+		if s.joins("mars", "X:/P/mars.exe"); find(s.all(), "mars") >= 0 {
+			t.Error("it came back")
+		}
+	}
+}

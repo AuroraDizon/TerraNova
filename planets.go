@@ -172,7 +172,7 @@ func firstFour() []Planet {
 // again, and whoever has none of our apps finds it in the list of apps to add instead. Planets that already open its
 // program become it. Pallas goes beside the Earth, so that the asteroid belt lies between the inner and outer planets.
 // Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
-// Plutonia goes far out, on the ring just inside Planet X's.
+// Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
@@ -218,8 +218,12 @@ func (s *Planets) joins(id, exe string) error {
 		}
 		if most > 0 && !there {
 			if l, err := with(u.Systems[best].Planets, Planet{ID: id}); err == nil { // or it's full, and it stays in the list
-				if n := len(l) - 1; id == "pallas" && l[n].At == "" {
-					l = slices.Insert(l[:n:n], find(l, earth)+1, l[n])
+				if n := len(l) - 1; (id == "pallas" || id == "mars") && l[n].At == "" {
+					after := find(l, earth)
+					if m := find(l, "mars"); id == "pallas" && m > after && l[m].At == "" {
+						after = m
+					}
+					l = slices.Insert(l[:n:n], after+1, l[n])
 				} else if x := find(l, "planet-x"); id == "plutonia" && l[n].At == "" && x >= 0 && l[x].At == "" {
 					l = slices.Insert(l[:n:n], x, l[n])
 				}

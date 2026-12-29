@@ -25,6 +25,11 @@ The planet of Plutonia
 Pluto was made from a photo by NASA / Johns Hopkins University Applied Physics Laboratory / Southwest
 Research Institute (New Horizons, 2015), public domain, and retouched to bring out its heart (tools/pluto.py).
 
+The planet of Mars
+
+Mars's own logo. Its globe was made from USGS Astrogeology's Viking color mosaic and the heights measured
+by Mars Global Surveyor's laser (MOLA), public domain.
+
 Terra Nova's own logo
 
 The Earth in it was drawn from Natural Earth's maps (land, relief, cities and lakes), which are in the
