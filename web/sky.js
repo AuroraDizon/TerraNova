@@ -4,7 +4,7 @@
   const c = document.querySelector("#sky"), g = c.getContext("2d"), R = Math.random;
   const tints = ["255,255,255", "255,244,220", "220,232,255", "255,226,180", "200,215,255"];
   const calm = still || page !== "main";
-  let W = 0, H = 0, band, stars = [], falls = [], last = 0;
+  let W = 0, H = 0, d = 1, band, stars = [], falls = [], last = 0;
   function cloud(k, x, y, r, col, a){
     const q = k.createRadialGradient(x, y, 0, x, y, r);
     q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},0)`);
@@ -22,8 +22,8 @@
     return b;
   }
   function reset(){
-    const d = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d;
     band = paintBand(); falls = [];
     stars = Array.from({length: Math.round(W * H / 1900)}, () => ({x: R() * W, y: R() * H, r: R() ** 5 * .95 + .3, p: R() * 6.3, s: .3 + R() * 1.6, c: tints[R() * 5 | 0]}));
   }
@@ -39,7 +39,7 @@
   }
   function draw(t){
     const dt = last ? Math.min(100, t - last) / 16.67 : 1; last = t;
-    g.clearRect(0, 0, W, H); g.drawImage(band, 0, 0);
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(band, 0, 0);
     for (const s of stars) {
       const a = calm ? .75 : .65 + .35 * Math.sin(s.p + t / 1000 * s.s);
       dot(s.x, s.y, s.r, s.c, a);
@@ -61,5 +61,7 @@
   addEventListener("resize", () => {
     clearTimeout(timer); timer = setTimeout(() => { reset(); if (calm) draw(0); }, 150);
   });
+  // when the graphics card starts anew, the browser forgets the pictures and the scale
+  c.addEventListener("contextrestored", () => { reset(); if (calm) draw(0); });
   reset(); requestAnimationFrame(draw);
 }

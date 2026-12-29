@@ -171,6 +171,7 @@ func firstFour() []Planet {
 // joins gives an app that's new among ours a planet, once, beside our others: whoever removes it won't get it
 // again, and whoever has none of our apps finds it in the list of apps to add instead. Planets that already open its
 // program become it. Pallas goes beside the Earth, so that the asteroid belt lies between the inner and outer planets.
+// Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
@@ -204,6 +205,14 @@ func (s *Planets) joins(id, exe string) error {
 			}
 			if n > most {
 				best, most = i, n
+			}
+		}
+		if most > 0 && !there && id == "jupitoria" {
+			l := u.Systems[best].Planets
+			if i := find(l, "europa"); i >= 0 && l[i].At == "" && count(l, "europa") == 0 {
+				l[i].At = id
+				u.Systems[best].Planets = slices.Insert(l, i, Planet{ID: id})
+				return nil
 			}
 		}
 		if most > 0 && !there {

@@ -464,3 +464,33 @@ func TestPallasJoins(t *testing.T) {
 		}
 	}
 }
+
+// Jupitoria takes Europa's ring, and Europa goes round it; elsewhere it gets a ring of its own.
+func TestJupitoriaJoins(t *testing.T) {
+	names := func(l []Planet) (out string) {
+		for _, p := range l {
+			out += p.ID + "@" + p.At + " "
+		}
+		return
+	}
+	for mine, want := range map[string]string{
+		`{"id":"earth"},{"id":"pallas"},{"id":"europa","name":"Music"},{"id":"planet-x"}`: "earth@ pallas@ jupitoria@ europa@jupitoria planet-x@ ",
+		`{"id":"earth"},{"id":"europa","at":"earth"},{"id":"planet-x"}`:                   "earth@ europa@earth planet-x@ jupitoria@ ",
+		`{"id":"earth"},{"id":"europa"},{"id":"m","path":"/m","at":"europa"}`:             "earth@ europa@ m@europa jupitoria@ ",
+		`{"id":"earth"},{"id":"q","path":"X:/J/Jupitoria.exe"},{"id":"europa"}`:           "earth@ jupitoria@ europa@ ",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+mine+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("jupitoria", "X:/J/Jupitoria.exe"); err != nil {
+			t.Fatal(err)
+		}
+		if got := names(openPlanets(d).all()); got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
+		s.remove("jupitoria")
+		if s.joins("jupitoria", "X:/J/Jupitoria.exe"); find(s.all(), "jupitoria") >= 0 {
+			t.Error("it came back")
+		}
+	}
+}

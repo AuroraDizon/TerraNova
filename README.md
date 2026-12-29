@@ -49,7 +49,7 @@ Go. All the source code is here if you'd like to check it or [build it yourself]
 the timer, and a right-click opens its settings. It has background sounds, projects, charts, a box for
 ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
-**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas and Planet X) are found by themselves when they're on
+**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria and Planet X) are found by themselves when they're on
 your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
 asteroid belt of its own.
 

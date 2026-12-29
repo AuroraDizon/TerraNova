@@ -1,6 +1,6 @@
 package main
 
-// Our own six apps, where they are on this PC, and finding them.
+// Our own seven apps, where they are on this PC, and finding them.
 
 import (
 	"bytes"
@@ -33,7 +33,16 @@ func titled(name string) func(class, title string) bool {
 	return func(class, title string) bool { return class == edgeClass && re.MatchString(title) }
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas and Terra Nova itself are drawn in.
+// withServer matches the main window of Mercury or Jupitoria, which may have a server's name in front, but not its
+// popped-out halves.
+func withServer(name string) func(class, title string) bool {
+	return func(class, title string) bool {
+		return class == edgeClass && (title == name || strings.HasSuffix(title, " · "+name) &&
+			!strings.HasPrefix(title, "Terminal · ") && !strings.HasPrefix(title, "Files · "))
+	}
+}
+
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria and Terra Nova itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Terra Nova's own windows, by page. Their titles are how it finds them again.
@@ -57,16 +66,14 @@ func isPage(id string) func(class, title string) bool {
 
 var kinds = []kind{
 	{"sol-light", "Sol Light", "Private group chat, films, music and books", exeName("SolLight"), titled("Sol Light"), "", nil},
-	{"mercury", "Mercury", "SSH terminal and file system manager", exeName("Mercury"), func(class, title string) bool {
-		return class == edgeClass && (title == "Mercury" || strings.HasSuffix(title, " · Mercury") &&
-			!strings.HasPrefix(title, "Terminal · ") && !strings.HasPrefix(title, "Files · ")) // not its popped-out halves
-	}, "", nil},
+	{"mercury", "Mercury", "SSH terminal and file system manager", exeName("Mercury"), withServer("Mercury"), "", nil},
 	{"luna", "Luna", "Desktop clock with your news feeds", exeName("Luna"), func(class, title string) bool {
 		return class == "LunaClock" || class == edgeClass && title == "Luna"
 	}, "<title>Luna</title>", []string{"1.0.0", "1.1.0"}},
 	{"planet-x", "Planet X", "Game table for Dungeons & Dragons", exeName("PlanetX"), titled("Planet X"), "", nil},
 	{"europa", "Europa", "Music player and server for your own music", exeName("Europa"), titled("Europa"), "", nil},
 	{"pallas", "Pallas", "Dictation: writes down what you say", exeName("Pallas"), titled("Pallas"), "", nil},
+	{"jupitoria", "Jupitoria", "Converts, renames and tidies your files", exeName("Jupitoria"), withServer("Jupitoria"), "", nil},
 }
 
 func kindOf(id string) *kind {
