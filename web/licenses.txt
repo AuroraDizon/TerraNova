@@ -107,6 +107,11 @@ They were lit, given an atmosphere, and in part recolored (tools/planets.py). Sa
 the other planets, moons and stars, were made for Terra Nova with that script.
 None of these people or organizations endorse Terra Nova.
 
+The planet of Plutonia
+
+Pluto was made from a photo by NASA / Johns Hopkins University Applied Physics Laboratory / Southwest
+Research Institute (New Horizons, 2015), public domain, and retouched to bring out its heart (tools/pluto.py).
+
 Terra Nova's own logo
 
 The Earth in it was drawn from Natural Earth's maps (land, relief, cities and lakes), which are in the

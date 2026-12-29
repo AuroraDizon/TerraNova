@@ -494,3 +494,33 @@ func TestJupitoriaJoins(t *testing.T) {
 		}
 	}
 }
+
+// Plutonia goes just inside Planet X, wherever that is; without Planet X on a ring it's the outermost.
+func TestPlutoniaJoins(t *testing.T) {
+	names := func(l []Planet) (out string) {
+		for _, p := range l {
+			out += p.ID + "@" + p.At + " "
+		}
+		return
+	}
+	for mine, want := range map[string]string{
+		`{"id":"earth"},{"id":"jupitoria"},{"id":"europa","at":"jupitoria"},{"id":"planet-x"}`: "earth@ jupitoria@ europa@jupitoria plutonia@ planet-x@ ",
+		`{"id":"mercury"},{"id":"earth"},{"id":"planet-x","at":"earth"}`:                       "mercury@ earth@ planet-x@earth plutonia@ ",
+		`{"id":"mercury"},{"id":"earth"}`:                                                      "mercury@ earth@ plutonia@ ",
+		`{"id":"q","path":"X:/P/Plutonia.exe"},{"id":"earth"},{"id":"planet-x"}`:               "plutonia@ earth@ planet-x@ ",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+mine+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("plutonia", "X:/P/Plutonia.exe"); err != nil {
+			t.Fatal(err)
+		}
+		if got := names(openPlanets(d).all()); got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
+		s.remove("plutonia")
+		if s.joins("plutonia", "X:/P/Plutonia.exe"); find(s.all(), "plutonia") >= 0 {
+			t.Error("it came back")
+		}
+	}
+}

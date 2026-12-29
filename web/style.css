@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 [data-id=planet-x]:not([data-metal]){--glow:#e0404a50}
 [data-id=europa]:not([data-metal]){--glow:#8a7cf060}
 [data-id=jupitoria]:not([data-metal]){--glow:#e0a87050}
+[data-id=plutonia]:not([data-metal]){--glow:#d98a6a50}
 /* Pallas isn't round */
 [data-id=pallas]:not([data-metal]) .pic{box-shadow:none;border-radius:0}
 [data-id=pallas]:not([data-metal]) .pic>img{border-radius:0;object-fit:contain}

@@ -116,6 +116,7 @@ func TestWindows(t *testing.T) {
 		{"jupitoria", edgeClass, "Jupitoria", true},
 		{"jupitoria", edgeClass, "my server · Jupitoria", true},
 		{"jupitoria", edgeClass, "Terminal · my server · Jupitoria", false},
+		{"plutonia", edgeClass, "Plutonia", true},
 		{"planet-x", edgeClass, "Planet X", true},
 		{"europa", edgeClass, "Europa", true},
 		{"europa", "EuropaPopout", "Europa, small player", false},
