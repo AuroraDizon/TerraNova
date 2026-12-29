@@ -12,7 +12,7 @@ Terra Nova is the Earth in the [Solless system of apps](https://auroradizon.gith
 > **Public beta.** Terra Nova works, but it's new. Expect rough edges, and please
 > [report what you find](#reporting-problems).
 
-![Sol Light as the sun, with Mercury, Terra Nova, Mars, Jupitoria, Plutonia and Planet X on their orbits, Luna and Europa as moons, and Pallas in the asteroid belt](docs/screenshots/system.jpg)
+![Sol Light as the sun, with Mercury, Venus, Terra Nova, Mars, Jupitoria, Plutonia and Planet X on their orbits, Luna and Europa as moons, and Pallas in the asteroid belt](docs/screenshots/system.jpg)
 
 ## A look around
 
@@ -49,7 +49,7 @@ Go. All the source code is here if you'd like to check it or [build it yourself]
 the timer, and a right-click opens its settings. It has background sounds, projects, charts, a box for
 ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
-**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia, Mars and Planet X) are found by themselves when they're on
+**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Planet X) are found by themselves when they're on
 your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
 asteroid belt of its own.
 

@@ -172,7 +172,8 @@ func firstFour() []Planet {
 // again, and whoever has none of our apps finds it in the list of apps to add instead. Planets that already open its
 // program become it. Pallas goes beside the Earth, so that the asteroid belt lies between the inner and outer planets.
 // Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
-// Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt.
+// Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt,
+// and Venus just inside the Earth's ring.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
@@ -224,6 +225,8 @@ func (s *Planets) joins(id, exe string) error {
 						after = m
 					}
 					l = slices.Insert(l[:n:n], after+1, l[n])
+				} else if e := find(l, earth); id == "venus" && l[n].At == "" && e >= 0 && l[e].At == "" {
+					l = slices.Insert(l[:n:n], e, l[n])
 				} else if x := find(l, "planet-x"); id == "plutonia" && l[n].At == "" && x >= 0 && l[x].At == "" {
 					l = slices.Insert(l[:n:n], x, l[n])
 				}

@@ -42,7 +42,7 @@ func withServer(name string) func(class, title string) bool {
 	}
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Mars and Terra Nova itself are drawn in.
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Terra Nova itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Terra Nova's own windows, by page. Their titles are how it finds them again.
@@ -76,6 +76,7 @@ var kinds = []kind{
 	{"jupitoria", "Jupitoria", "Converts, renames and tidies your files", exeName("Jupitoria"), withServer("Jupitoria"), "", nil},
 	{"plutonia", "Plutonia", "Series bibles, PDFs and ebooks", exeName("Plutonia"), titled("Plutonia"), "", nil},
 	{"mars", "Mars", "Maps of lands, seas and stars", exeName("Mars"), titled("Mars"), "", nil},
+	{"venus", "Venus", "Reads aloud whatever you highlight", exeName("Venus"), titled("Venus"), "", nil},
 }
 
 func kindOf(id string) *kind {

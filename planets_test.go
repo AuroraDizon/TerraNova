@@ -551,3 +551,33 @@ func TestMarsJoins(t *testing.T) {
 		}
 	}
 }
+
+// Venus goes between Mercury and the Earth, whatever joined before; without an Earth on a ring she's the outermost.
+func TestVenusJoins(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"id":"mercury"},{"id":"earth"},{"id":"luna","at":"earth"},{"id":"mars"},{"id":"pallas"},{"id":"planet-x"}`: "mercury venus earth mars pallas planet-x",
+		`{"id":"earth"},{"id":"planet-x"}`:                                                  "venus earth planet-x",
+		`{"id":"mercury"},{"id":"q","name":"Venus","path":"X:/P/Venus.exe"},{"id":"earth"}`: "mercury venus earth",
+		`{"id":"mercury"},{"id":"earth"},{"id":"q","path":"x:/p/venus.exe"}`:                "mercury earth venus",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+in+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("venus", "X:/P/Venus.exe"); err != nil {
+			t.Fatal(err)
+		}
+		var ring []string
+		for _, p := range openPlanets(d).all() {
+			if p.At == "" {
+				ring = append(ring, p.ID)
+			}
+		}
+		if got := strings.Join(ring, " "); got != want {
+			t.Errorf("%s: %s, want %s", in, got, want)
+		}
+		s.remove("venus")
+		if s.joins("venus", "X:/P/Venus.exe"); find(s.all(), "venus") >= 0 {
+			t.Error("she came back")
+		}
+	}
+}
