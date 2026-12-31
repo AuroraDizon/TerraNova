@@ -5,7 +5,7 @@
 <title>Solarium</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#04050b">
-<link rel="icon" href="icon-256.png?1.15.1">
+<link rel="icon" href="icon-256.png?1.15.2">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="focus.css">
 </head>
@@ -21,6 +21,7 @@
 <aside id="welcome" class="note" hidden><p><b>Welcome to Solarium.</b> These planets are placeholders. Click one to choose the app or website it opens, and right-click it to change its picture and the text under it. The gear in the corner has the settings.</p><div><button id="welcome-blank" type="button">Start with an empty sky</button><button id="welcome-done" class="bright" type="button">Got it</button></div></aside>
 <aside id="newer" class="note" hidden><p></p><div><button type="button">Later</button><button class="bright" type="button">Update</button></div></aside>
 <p id="say" role="status"></p>
+<button class="tiny" id="topup" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg></button>
 <div id="corner">
   <button class="tiny" data-pin type="button" data-icon="pin" data-tip="Stay on top" aria-label="Stay on top of other apps"></button>
   <button class="tiny" id="places-open" type="button" data-tip="My planets" aria-label="My planets">
@@ -78,6 +79,7 @@
     <div class="row"><button id="planets-back" type="button">Back</button></div>
   </section>
 </dialog>
+<script src="top.js"></script>
 <script src="common.js"></script>
 <script src="sky.js"></script>
 <script src="song.js"></script>

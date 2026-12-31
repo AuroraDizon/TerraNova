@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.15.1"
+const appVersion = "1.15.2"
 
 const firstPort = 47921
 

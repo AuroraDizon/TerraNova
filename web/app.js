@@ -516,11 +516,13 @@ $("#focus-open").onclick = () => { places.close(); focusOn(); };
 $("#looks").onchange = e => tell("update-checks?on=" + +e.target.checked);
 $("#look-newer").onclick = async () => { say("Looking…", 0); try { say((await ask("update-look")).found ? "There's a new version." : "You have the newest version."); } catch (e) { say(e.message, 9000); } };
 $("#licenses").onclick = () => window.open("/licenses.txt", "terranova-licenses", "popup,width=760,height=760");
+const topup = TopUpdate({app: "Solarium", button: $("#topup"), text: "It's fetched and checked, and Solarium opens again with your planets as they are.", colors: {main: "#ffc46b"}, async look(){ const j = await ask("update-look"); for (let i = 0; j.found && !state.update && i < 20; i++) await new Promise(r => setTimeout(r, 150)); return j.found ? state.update?.version || "" : ""; }, go: () => tell(state.update?.easy ? "update" : "update-page")});
 function showNews(){
+  topup.is(state.update?.version); topup.busy(state.update?.stage === "getting" ? `Getting it… ${state.update.percent}%` : "");
   $("#welcome").hidden = !state.welcome;
   $("#version").textContent = "Solarium " + state.version; $("#looks").checked = state.looks; $("#focus-on").checked = state.timerOn; $("#focus-open").hidden = $("#linger-row").hidden = !state.timerOn; $("#linger").checked = state.linger;
   const u = state.update, box = $("#newer"), [wait, go] = box.querySelectorAll("button"), busy = u?.stage === "getting";
-  box.hidden = !u || u.version === later && !u.stage;
+  box.hidden = !u || !u.stage && !u.error; // that there is one is said by the button at the top (top.js); this is for how it goes
   if (!u) return;
   $("p", box).textContent = u.error || (busy ? `Getting Solarium ${u.version}… ${u.percent}%` : `Solarium ${u.version} is out.`);
   go.textContent = !u.easy ? "See it" : u.error ? "Try again" : "Update"; go.disabled = busy; wait.hidden = busy;
