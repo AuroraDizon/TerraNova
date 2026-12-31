@@ -34,13 +34,13 @@ function say(text, ms = 4000){
 async function ask(what, body, more){
   let r, j = {};
   try { r = await fetch("/api/" + what, {method: "POST", body, ...more}); j = await r.json(); }
-  catch { throw Error("Terra Nova has stopped. Close this window and open Terra Nova again."); }
+  catch { throw Error("Solarium has stopped. Close this window and open Solarium again."); }
   if (!r.ok) throw Error(j.error);
   return j;
 }
 const tell = (what, body) => ask(what, body).catch(e => say(e.message, 9000));
 
-/* What Terra Nova knows; it sends this again whenever something changes. */
+/* What Solarium knows; it sends this again whenever something changes. */
 let state = null;
 const watchers = [];
 function watch(fn){ watchers.push(fn); if (state) fn(state); }

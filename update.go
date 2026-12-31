@@ -1,12 +1,12 @@
 package main
 
-// One-click updates. Each release on GitHub carries TerraNova-update.json (its version and the
-// SHA-256 of the program) and TerraNova-update.json.sig, signed with the project's private update key
-// (tools/signrelease). Terra Nova only installs what that key signed. A fork puts its own project name
+// One-click updates. Each release on GitHub carries Solarium-update.json (its version and the
+// SHA-256 of the program) and Solarium-update.json.sig, signed with the project's private update key
+// (tools/signrelease). Solarium only installs what that key signed. A fork puts its own project name
 // and public key here.
 //
 // Installing: the new program is downloaded beside this one and checked, this one is renamed to
-// TerraNova.exe.old (Windows allows that while it runs), and the new one takes its name and starts. If
+// Solarium.exe.old (Windows allows that while it runs), and the new one takes its name and starts. If
 // its window doesn't open, the old one is put back.
 
 import (
@@ -23,6 +23,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -30,13 +31,26 @@ import (
 )
 
 const (
-	project      = "AuroraDizon/TerraNova"
 	updateKey    = "abMW526DP5f1Vm+t0yqB0T5+djyJaVfmppKRhX9OSsA="
-	updateAsset  = "TerraNova.exe"
-	updateList   = "TerraNova-update.json"
+	updateAsset  = "Solarium.exe"
+	updateList   = "Solarium-update.json"
 	updateMaxExe = 200 << 20
 	releasesAPI  = "https://api.github.com"
 )
+
+// projects are the places on GitHub where releases may be: under its own name, and where it started, as Terra
+// Nova. The first with a release of Solarium is used. What's in it still has to be signed with the update key.
+var projects = []string{"Nox-Requiem/Solarium", "AuroraDizon/Solarium", "AuroraDizon/TerraNova"}
+
+// fromUs says whether an address belongs to one of those. GitHub sends an old address on to the new one after a move.
+func fromUs(url, what string) bool {
+	for _, p := range projects {
+		if strings.HasPrefix(url, "https://github.com/"+p+"/"+what) {
+			return true
+		}
+	}
+	return false
+}
 
 type update struct {
 	Version string `json:"version"`
@@ -79,7 +93,7 @@ func fetch(ctx context.Context, url string) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "TerraNova/"+appVersion)
+	req.Header.Set("User-Agent", "Solarium/"+appVersion)
 	r, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, errors.New("GitHub couldn't be reached.")
@@ -106,7 +120,7 @@ func fetchSmall(url string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(r.Body, 1<<20))
 }
 
-// watchUpdates looks for a new version whenever Terra Nova is opened, and twice a day while it stays
+// watchUpdates looks for a new version whenever Solarium is opened, and twice a day while it stays
 // open, unless that's switched off.
 func (a *App) watchUpdates() {
 	time.Sleep(4 * time.Second) // the planets come first
@@ -118,18 +132,55 @@ func (a *App) watchUpdates() {
 	}
 }
 
-// Choices are the switches of Terra Nova itself, in settings.json.
+// Fire is how the cloudy fire round the system looks. Without colors it has its own.
+type Fire struct {
+	Main     string `json:"main"`     // most of the clouds
+	Second   string `json:"second"`   // where they burn brightest
+	Accent   string `json:"accent"`   // here and there
+	Strength int    `json:"strength"` // of 100; how much it shows
+}
+
+const usualFire = 58
+
+var aColor = regexp.MustCompile(`^#[0-9a-f]{6}$`)
+
+// good is the fire if it can be drawn, or else the usual one.
+func (f Fire) good() Fire {
+	if !aColor.MatchString(f.Main) || !aColor.MatchString(f.Second) || !aColor.MatchString(f.Accent) {
+		f.Main, f.Second, f.Accent = "", "", ""
+	}
+	f.Strength = min(100, max(0, f.Strength))
+	return f
+}
+
+func (c *Choices) fire() Fire { c.mu.Lock(); defer c.mu.Unlock(); return c.Fire }
+func (c *Choices) setFire(f Fire) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.Fire = f.good()
+	return save(c.dir, "settings", c)
+}
+
+// Choices are the switches of Solarium itself, in settings.json.
 type Choices struct {
 	mu       sync.Mutex
 	dir      string
 	NoChecks bool `json:"noChecks"` // don't look for new versions
 	Timer    bool `json:"timer"`    // the focus timer is behind the Earth; off until someone wants it
+	Fire     Fire `json:"fire"`
+	Linger   bool `json:"linger"` // a running timer goes on when the windows are closed; otherwise everything stops
 }
 
 func openChoices(dir string) *Choices {
 	c := &Choices{dir: dir}
-	l := load[struct{ NoChecks, Timer bool }](dir, "settings")
-	c.NoChecks, c.Timer = l.NoChecks, l.Timer
+	l := load[struct {
+		NoChecks, Timer, Linger bool
+		Fire                    *Fire
+	}](dir, "settings")
+	c.NoChecks, c.Timer, c.Linger, c.Fire = l.NoChecks, l.Timer, l.Linger, Fire{Strength: usualFire}
+	if l.Fire != nil {
+		c.Fire = l.Fire.good()
+	}
 	return c
 }
 
@@ -138,6 +189,14 @@ func (c *Choices) setLooks(on bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.NoChecks = !on
+	return save(c.dir, "settings", c)
+}
+
+func (c *Choices) linger() bool { c.mu.Lock(); defer c.mu.Unlock(); return c.Linger }
+func (c *Choices) setLinger(on bool) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.Linger = on
 	return save(c.dir, "settings", c)
 }
 
@@ -184,13 +243,24 @@ func (a *App) updateAPI(w http.ResponseWriter, r *http.Request, what string) boo
 	case "update-checks":
 		err = a.choices.setLooks(r.URL.Query().Get("on") == "1")
 		a.changed()
+	case "fire":
+		q := r.URL.Query()
+		n, e := strconv.Atoi(q.Get("strength"))
+		if e != nil {
+			n = usualFire
+		}
+		err = a.choices.setFire(Fire{q.Get("main"), q.Get("second"), q.Get("accent"), n})
+		a.changed()
+	case "timer-linger":
+		err = a.choices.setLinger(r.URL.Query().Get("on") == "1")
+		a.changed()
 	case "use-timer":
 		err = a.useTimer(r.URL.Query().Get("on") == "1")
 	case "update-page":
 		a.mu.Lock()
 		u := a.update
 		a.mu.Unlock()
-		if u == nil || !strings.HasPrefix(u.Page, "https://github.com/"+project+"/") {
+		if u == nil || !fromUs(u.Page, "") {
 			err = errNothingThere
 			break
 		}
@@ -207,12 +277,23 @@ func (a *App) updateAPI(w http.ResponseWriter, r *http.Request, what string) boo
 }
 
 func (a *App) lookForUpdate(api string) error {
+	for _, p := range projects {
+		found, err := a.lookAt(api, p)
+		if found || err != nil {
+			return err
+		}
+	}
+	return nil // nothing released yet
+}
+
+// lookAt says whether the project's newest release is one of Solarium, and offers it if it's newer.
+func (a *App) lookAt(api, project string) (bool, error) {
 	b, err := fetchSmall(api + "/repos/" + project + "/releases/latest")
 	if err == errNothingThere {
-		return nil // nothing released yet
+		return false, nil
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	var rel struct {
 		Tag    string `json:"tag_name"`
@@ -222,12 +303,12 @@ func (a *App) lookForUpdate(api string) error {
 			URL  string `json:"browser_download_url"`
 		} `json:"assets"`
 	}
-	if json.Unmarshal(b, &rel) != nil || !newer(rel.Tag, appVersion) {
-		return nil
+	if json.Unmarshal(b, &rel) != nil {
+		return false, nil
 	}
 	u := &update{Version: strings.TrimPrefix(rel.Tag, "v"), Page: rel.Page}
 	for _, x := range rel.Assets {
-		if !strings.HasPrefix(x.URL, "https://github.com/"+project+"/releases/download/") && api == releasesAPI {
+		if !fromUs(x.URL, "releases/download/") && api == releasesAPI {
 			continue
 		}
 		switch x.Name {
@@ -239,6 +320,12 @@ func (a *App) lookForUpdate(api string) error {
 			u.sig = x.URL
 		}
 	}
+	if u.list == "" {
+		return false, nil // not Solarium's: another app may have taken over the old name
+	}
+	if !newer(rel.Tag, appVersion) {
+		return true, nil
+	}
 	u.Easy = u.exe != "" && u.list != "" && u.sig != ""
 	a.mu.Lock()
 	if a.update == nil || a.update.Stage == "" || a.update.Stage == "error" {
@@ -246,7 +333,7 @@ func (a *App) lookForUpdate(api string) error {
 	}
 	a.mu.Unlock()
 	a.changed()
-	return nil
+	return true, nil
 }
 
 // checkList reads the release's signed list and gives the program's SHA-256.
@@ -260,7 +347,7 @@ func checkList(list, sig []byte, key, version string) (string, error) {
 		App, Version string
 		Files        map[string]string
 	}
-	if json.Unmarshal(list, &m) != nil || m.App != "terranova" || m.Version != version || !newer(m.Version, appVersion) || m.Files[updateAsset] == "" {
+	if json.Unmarshal(list, &m) != nil || m.App != "solarium" || m.Version != version || !newer(m.Version, appVersion) || m.Files[updateAsset] == "" {
 		return "", errors.New("The update's list doesn't match this release, so it wasn't installed.")
 	}
 	return m.Files[updateAsset], nil
@@ -323,7 +410,7 @@ func (a *App) getUpdate(u *update, key string) error {
 	}
 	f, err := os.OpenFile(exe+".new", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
 	if err != nil {
-		return errors.New("Terra Nova can't change the folder it's in (" + filepath.Dir(exe) + "). Move Terra Nova to a folder of your own, or get the update from its page.")
+		return errors.New("Solarium can't change the folder it's in (" + filepath.Dir(exe) + "). Move Solarium to a folder of your own, or get the update from its page.")
 	}
 	ctx, stop := context.WithTimeout(context.Background(), 30*time.Minute)
 	defer stop()

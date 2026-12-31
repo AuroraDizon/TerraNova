@@ -177,6 +177,6 @@
   drop.onclick = async () => {
     if (!sure) { drop.textContent = "Really remove it?"; sure = setTimeout(() => { sure = 0; drop.textContent = "Remove it all"; }, 4000); return; }
     clearTimeout(sure); sure = 0; drop.textContent = "Remove it all";
-    try { await ask("forget-toggl"); got.replaceChildren(); line("Removed", "Your time from Toggl is out of the charts. Terra Nova's own time is still here."); } catch (e) { say(e.message, 9000); }
+    try { await ask("forget-toggl"); got.replaceChildren(); line("Removed", "Your time from Toggl is out of the charts. Solarium's own time is still here."); } catch (e) { say(e.message, 9000); }
   };
 }

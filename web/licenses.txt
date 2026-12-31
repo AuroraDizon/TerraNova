@@ -104,8 +104,8 @@ prepared and resized them from:
 
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 They were lit, given an atmosphere, and in part recolored (tools/planets.py). Saturn's rings, and all
-the other planets, moons and stars, were made for Terra Nova with that script.
-None of these people or organizations endorse Terra Nova.
+the other planets, moons and stars, were made for Solarium with that script.
+None of these people or organizations endorse Solarium.
 
 The planet of Plutonia
 
@@ -117,18 +117,17 @@ The planet of Mars
 Mars's own logo. Its globe was made from USGS Astrogeology's Viking color mosaic and the heights measured
 by Mars Global Surveyor's laser (MOLA), public domain.
 
-Terra Nova's own logo
+Solarium's own logo
 
-The Earth and its clouds come from NASA Goddard Space Flight Center's Blue Marble (Reto Stockli), public
-domain. The city lights were drawn from Natural Earth's maps, public domain. https://www.naturalearthdata.com
+Made by Solarium's own tools/logo.py.
 
 
 ======== Sounds ========
 
-Background sounds in Terra Nova
+Background sounds in Solarium
 
 Recordings, as they come with the program Blanket (https://github.com/rafaelmardojai/blanket),
-cut, evened out and made to repeat without a gap for Terra Nova:
+cut, evened out and made to repeat without a gap for Solarium:
 
 - rain.ogg: from a recording by alex36917, https://freesound.org/people/alex36917/sounds/524605/
   Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ (changed as above)
@@ -137,13 +136,13 @@ cut, evened out and made to repeat without a gap for Terra Nova:
 - night.ogg: from a recording by Lisa Redfern, https://soundbible.com/2083-Crickets-Chirping-At-Night.html (public domain)
 - forest.ogg: the birds are from a recording by kvgarlic, https://freesound.org/people/kvgarlic/sounds/156826/ (CC0)
 
-Made by Terra Nova's own tools/sounds.py: white noise, the fire, the extra cracks in the crackling
+Made by Solarium's own tools/sounds.py: white noise, the fire, the extra cracks in the crackling
 fire, the leaves and wind in the forest, the owls, the bells and the heartbeat.
 
 
 ======== Fonts ========
 
-Fonts in Terra Nova, all under the SIL Open Font License 1.1 (OFL.txt), from https://fontsource.org
+Fonts in Solarium, all under the SIL Open Font License 1.1 (OFL.txt), from https://fontsource.org
 
 - EB Garamond: Copyright 2017 The EB Garamond Project Authors
 - IM Fell English SC: Copyright (c) 2010, Igino Marini

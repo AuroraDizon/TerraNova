@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plutonia's planet for Terra Nova: Plutonia's own picture of Pluto (web/pluto.webp there, from NASA's photo), turned until
+"""Plutonia's planet for Solarium: Plutonia's own picture of Pluto (web/pluto.webp there, from NASA's photo), turned until
 its heart faces us, with a see-through purple heart laid over it so that it's still a heart at the size of a planet, in the ring of
 Plutonia's logo. Needs numpy, scipy and Pillow.
     python3 tools/pluto.py PLUTONIA web/img/plutonia.webp"""

@@ -2,7 +2,7 @@
 
 package main
 
-// Only so Terra Nova can be built and tested away from Windows.
+// Only so Solarium can be built and tested away from Windows.
 
 import (
 	"bytes"

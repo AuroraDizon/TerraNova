@@ -60,7 +60,7 @@ func readCSV(name, s string) ([]Entry, []Total, error) {
 	}
 	rows, err := r.ReadAll()
 	if err != nil {
-		return nil, nil, errors.New("Terra Nova couldn't read it as a CSV file.")
+		return nil, nil, errors.New("Solarium couldn't read it as a CSV file.")
 	}
 	col := map[string]int{}
 	for i, h := range rows[0] {
@@ -136,7 +136,7 @@ func readCSV(name, s string) ([]Entry, []Total, error) {
 		}
 	}
 	if bad > 0 {
-		return nil, nil, errors.New("Terra Nova couldn't make out the date or duration on " + strconv.Itoa(bad) + " of its lines, so it added nothing.")
+		return nil, nil, errors.New("Solarium couldn't make out the date or duration on " + strconv.Itoa(bad) + " of its lines, so it added nothing.")
 	}
 	if out == nil {
 		return nil, nil, errNoTime
@@ -245,7 +245,7 @@ func readJSON(s string) ([]Entry, error) {
 	d.UseNumber()
 	var v any
 	if d.Decode(&v) != nil {
-		return nil, errors.New("Terra Nova couldn't read it as a JSON file.")
+		return nil, errors.New("Solarium couldn't read it as a JSON file.")
 	}
 	var out []Entry
 	var walk func(v any, proj, desc string)

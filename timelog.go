@@ -1,6 +1,6 @@
 package main
 
-// The time that was worked: Terra Nova's own, and what came from Toggl.
+// The time that was worked: Solarium's own, and what came from Toggl.
 
 import (
 	"errors"

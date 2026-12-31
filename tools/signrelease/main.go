@@ -1,5 +1,5 @@
-// signrelease writes the two files a release needs for one-click updates: TerraNova-update.json
-// (the version and the SHA-256 of each program) and TerraNova-update.json.sig (an Ed25519
+// signrelease writes the two files a release needs for one-click updates: Solarium-update.json
+// (the version and the SHA-256 of each program) and Solarium-update.json.sig (an Ed25519
 // signature of it). The apps only install an update whose list is signed by the key they know.
 //
 //	go run ./tools/signrelease -key update.key -version 2.0.0 -out DIR FILE...
@@ -27,7 +27,7 @@ func main() {
 	keyPath := flag.String("key", "update.key", "the private key file")
 	newKey := flag.String("newkey", "", "make a new key in this file and print its public key")
 	version := flag.String("version", "", "the release's version, like 2.0.0")
-	out := flag.String("out", ".", "folder to write TerraNova-update.json and .sig into")
+	out := flag.String("out", ".", "folder to write Solarium-update.json and .sig into")
 	flag.Parse()
 	if *newKey != "" {
 		if _, err := os.Stat(*newKey); err == nil {
@@ -63,10 +63,18 @@ func main() {
 		f.Close()
 		files[filepath.Base(p)] = hex.EncodeToString(h.Sum(nil))
 	}
-	body, _ := json.MarshalIndent(map[string]any{"app": "terranova", "version": strings.TrimPrefix(*version, "v"), "files": files}, "", "  ")
-	sig := ed25519.Sign(priv, body)
-	must(os.WriteFile(filepath.Join(*out, "TerraNova-update.json"), body, 0644))
-	must(os.WriteFile(filepath.Join(*out, "TerraNova-update.json.sig"), []byte(base64.StdEncoding.EncodeToString(sig)+"\n"), 0644))
+	// Versions up to 1.14.1 were called Terra Nova. They look for a program and a list of that name, so give
+	// TerraNova.exe (a copy of Solarium.exe) too, for as long as those may still be in use.
+	for _, l := range []struct{ app, list, exe string }{{"solarium", "Solarium-update.json", "Solarium.exe"}, {"terranova", "TerraNova-update.json", "TerraNova.exe"}} {
+		if files[l.exe] == "" {
+			continue
+		}
+		mine := map[string]string{l.exe: files[l.exe]}
+		body, _ := json.MarshalIndent(map[string]any{"app": l.app, "version": strings.TrimPrefix(*version, "v"), "files": mine}, "", "  ")
+		sig := ed25519.Sign(priv, body)
+		must(os.WriteFile(filepath.Join(*out, l.list), body, 0644))
+		must(os.WriteFile(filepath.Join(*out, l.list+".sig"), []byte(base64.StdEncoding.EncodeToString(sig)+"\n"), 0644))
+	}
 	fmt.Println("public key:", base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey)))
 }
 

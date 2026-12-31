@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .pic[data-ring] .disc img{width:62%;height:62%;border-radius:0;object-fit:contain;filter:drop-shadow(0 calc(var(--s)*.015) calc(var(--s)*.02) #0009)}
 .pic[data-ring] .disc.fill img{width:100%;height:100%;object-fit:cover;filter:none}
 .pic[data-ring] .rim{position:absolute;inset:0}
-/* the planets that come with Terra Nova, as they are or inside a ring */
+/* the planets that come with Solarium, as they are or inside a ring */
 .pic[data-planet]:not([data-ring]){box-shadow:none!important;border-radius:0}
 .pic[data-planet]:not([data-ring]) img{border-radius:0;object-fit:contain}
 .pic[data-planet][data-ring] .disc img{width:88%;height:88%;filter:none}
@@ -53,12 +53,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 [data-id=plutonia]:not([data-metal]){--glow:#d98a6a50}
 [data-id=mars]:not([data-metal]){--glow:#d8683c50}
 [data-id=venus]:not([data-metal]){--glow:#a66cf050}
+[data-id=terra-nova]:not([data-metal]){--glow:#5a8cff60}
 /* Pallas isn't round */
 [data-id=pallas]:not([data-metal]) .pic{box-shadow:none;border-radius:0}
 [data-id=pallas]:not([data-metal]) .pic>img{border-radius:0;object-fit:contain}
 [data-id=earth]:not([data-metal]){--glow:#5a8cff60}
-#earth time{font:calc(var(--name)*.86)/1.2 Garamond,Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#d8c2ff;text-shadow:0 0 6px var(--night),0 0 2px var(--night)}
-#earth time:empty{display:none}
+/* Solarium itself: cloudy fire round the whole system, only to look at */
+.halo{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;pointer-events:none;z-index:1}
+.halo .pic{display:block;position:static;width:auto;height:auto;border-radius:0;transition:none}
+.halo .pic :is(img,canvas){position:absolute;left:50%;top:50%;max-width:none;translate:-50% -50%;border-radius:0;object-fit:fill;opacity:var(--fire,.58);transition:filter .3s,opacity .3s}
+.halo b{position:absolute;left:50%;top:calc(50% + var(--low));translate:-50% -50%;font:var(--name)/1.2 Fell,Georgia,serif;white-space:nowrap;text-shadow:0 0 8px #02040c,0 0 8px #02040c,0 0 3px #02040c}
 .planet b{max-width:9em;overflow:hidden;text-overflow:ellipsis;padding:0 5px}
 .a-moon b{position:absolute;top:calc(var(--s) + 4px);font-size:calc(var(--name)*.86)}
 .a-moon .pic{margin:0}
@@ -120,6 +124,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 dialog{width:min(640px,100% - 32px);max-height:calc(100% - 32px);overflow:auto;padding:28px;border:1px solid #c9d0e060;border-radius:20px;background:#0a0c18f7;color:var(--ink);box-shadow:0 24px 70px #000c}
 dialog::backdrop{background:#04050ba0}
+#places[data-on=fire]::backdrop{background:none}
 dialog h1{margin:0;font:34px/1.1 Fell,Georgia,serif}
 dialog p{margin:10px 0 0;color:var(--soft);line-height:1.35}
 dialog ul{list-style:none;margin:16px 0;padding:0}
@@ -194,3 +199,13 @@ dialog .switch input:not([type=file]):checked{background:#8450dc;border-color:#c
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .row>.bright{margin-left:auto}
 #how-many{margin:10px 0 6px 14px;font-size:16px;color:var(--soft);min-height:1.3em}
+
+/* the colors of the fire */
+#its-fire{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:14px;margin:4px 0 14px}
+#its-fire b{font:20px/1.2 Fell,Georgia,serif;font-weight:400}#its-fire span{grid-column:2;font-size:16px;color:var(--soft)}#its-fire i{grid-row:1/3;width:44px;height:30px}#its-fire button{grid-area:1/3/3/4}
+#its-fire i,#fires i{display:block;border-radius:50%;padding:7px;background:conic-gradient(from 250deg,var(--m,#1238c0),var(--s2,#6ab4ff),var(--m,#1238c0) 35%,var(--a,#8a3fd8) 48%,var(--m,#1238c0) 60%,var(--s2,#6ab4ff) 80%,var(--m,#1238c0));-webkit-mask:radial-gradient(closest-side,transparent 58%,#000 76%,#000 84%,transparent);mask:radial-gradient(closest-side,transparent 58%,#000 76%,#000 84%,transparent)}
+#fires{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:14px 0 18px}
+#fires button{display:grid;justify-items:center;gap:4px;min-height:0;padding:8px 4px 7px;border:1px solid transparent;border-radius:14px;background:none;font-size:16px;line-height:1.1}#fires button:hover{background:#c9d0e014}#fires button[aria-pressed=true]{border-color:#fff}#fires i{width:84px;height:52px}
+.own{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 16px}.own label{display:flex;align-items:center;gap:10px;cursor:pointer}
+dialog .own input[type=color]{flex:none;width:46px;height:34px;min-height:0;padding:3px;border-radius:10px}
+.glow{display:grid;gap:4px}.glow input{width:100%}

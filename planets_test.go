@@ -70,7 +70,7 @@ func TestPlanets(t *testing.T) {
 	put(t, filepath.Join(d, "notes.txt"), "x", 0)
 
 	a := newApp(data, "")
-	const first = "Sol Light@sun, Mercury, Terra Nova, Luna@earth, Planet X"
+	const first = "Sol Light@sun, Mercury, Solarium, Luna@earth, Planet X"
 	if order(a) != first {
 		t.Fatal(order(a))
 	}
@@ -123,18 +123,18 @@ func TestPlanets(t *testing.T) {
 		code int
 		want string
 	}{
-		{"place?id=" + id + "&at=sun", 200, "Comet Quest@sun, Mercury, Terra Nova, Luna@earth, Planet X, Sol Light"},
+		{"place?id=" + id + "&at=sun", 200, "Comet Quest@sun, Mercury, Solarium, Luna@earth, Planet X, Sol Light"},
 		{"place?id=earth&at=sun", 400, ""},
 		{"place?id=earth&at=mercury", 400, ""},
 		{"place?id=planet-x&at=luna", 400, ""}, // no moons of moons
 		{"place?id=planet-x&at=planet-x", 400, ""},
-		{"place?id=planet-x&at=mercury", 200, "Comet Quest@sun, Mercury, Terra Nova, Luna@earth, Planet X@mercury, Sol Light"},
-		{"step?id=sol-light&by=-1", 200, "Comet Quest@sun, Mercury, Sol Light, Luna@earth, Planet X@mercury, Terra Nova"},
-		{"step?id=mercury&by=-1", 200, "Comet Quest@sun, Mercury, Sol Light, Luna@earth, Planet X@mercury, Terra Nova"},
-		{"remove?id=mercury", 200, "Comet Quest@sun, Sol Light, Luna@earth, Planet X, Terra Nova"},
+		{"place?id=planet-x&at=mercury", 200, "Comet Quest@sun, Mercury, Solarium, Luna@earth, Planet X@mercury, Sol Light"},
+		{"step?id=sol-light&by=-1", 200, "Comet Quest@sun, Sol Light, Solarium, Luna@earth, Planet X@mercury, Mercury"},
+		{"step?id=mercury&by=-1", 200, "Comet Quest@sun, Mercury, Solarium, Luna@earth, Planet X@mercury, Sol Light"},
+		{"remove?id=mercury", 200, "Comet Quest@sun, Solarium, Luna@earth, Planet X, Sol Light"},
 		{"remove?id=earth", 400, ""},
-		{"remove?id=" + id, 200, "Sol Light, Luna@earth, Planet X, Terra Nova"},
-		{"add?app=mercury", 200, "Sol Light, Luna@earth, Planet X, Terra Nova, Mercury"},
+		{"remove?id=" + id, 200, "Solarium, Luna@earth, Planet X, Sol Light"},
+		{"add?app=mercury", 200, "Solarium, Luna@earth, Planet X, Sol Light, Mercury"},
 		{"add?app=mercury", 400, ""},
 		{"ring?id=luna&color=pink", 400, ""},
 		{"open?id=earth", 404, ""},
@@ -198,11 +198,11 @@ func TestFullSky(t *testing.T) {
 		}
 	}
 	all := a.planets.all()
-	if count(all, "") != maxOnRing || len(all) != 1+maxOnRing*(1+maxMoons) {
+	if count(all, "") != maxOnRing || len(all) != 2+count(all, earth)+maxOnRing*(1+maxMoons) {
 		t.Error(n, count(all, ""), len(all))
 	}
 	for _, p := range all {
-		if p.At == "" && count(all, p.ID) != maxMoons {
+		if p.At == "" && p.ID != earth && count(all, p.ID) != maxMoons {
 			t.Error(p.ID, count(all, p.ID))
 		}
 	}
@@ -215,7 +215,7 @@ func TestFullSky(t *testing.T) {
 func TestOddPlanets(t *testing.T) {
 	d := t.TempDir()
 	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"planets":[{"id":"a","name":"A","at":"b"},{"id":"b","name":"B","at":"a"},{"id":"a"},{"id":""},{"id":"c","name":"C","at":"sun"},{"id":"d","name":"D","at":"sun"},{"id":"earth","at":"sun"}]}`), 0o600)
-	if got := order(newApp(d, "")); got != "A, B@a, C@sun, D, Terra Nova" {
+	if got := order(newApp(d, "")); got != "A, B@a, C@sun, D, Solarium" {
 		t.Error(got)
 	}
 	os.WriteFile(filepath.Join(d, "last-version"), nil, 0o600)
@@ -232,7 +232,7 @@ func TestSystems(t *testing.T) {
 	d := t.TempDir()
 	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"planets":[{"id":"sol-light","at":"sun"},{"id":"mercury","name":"Shell"},{"id":"earth"},{"id":"luna","at":"mercury"}]}`), 0o600) // from 1.3.0
 	a := newApp(d, "")
-	const first = "Sol Light@sun, Shell, Terra Nova, Luna@mercury"
+	const first = "Sol Light@sun, Shell, Solarium, Luna@mercury"
 	if order(a) != first {
 		t.Fatal(order(a))
 	}
@@ -246,7 +246,7 @@ func TestSystems(t *testing.T) {
 	}
 	do("system-remove?id=first", "", 400) // the only one
 	games := do("system-new", "", 200)["id"].(string)
-	if order(a) != "Terra Nova" {
+	if order(a) != "Solarium" {
 		t.Error(order(a))
 	}
 	do("system-name?id="+games, " Games ", 200)
@@ -267,7 +267,7 @@ func TestSystems(t *testing.T) {
 	}
 	l, _ := a.planets.get("luna")
 	do("send?id=luna&to="+games, "", 200)
-	if !isFile(a.planets.picture(l.Pic)) || order(a) != "Shell, Terra Nova" {
+	if !isFile(a.planets.picture(l.Pic)) || order(a) != "Shell, Solarium" {
 		t.Error(order(a))
 	}
 	do("system-go?id="+games, "", 200)
@@ -335,7 +335,7 @@ func TestJoins(t *testing.T) {
 		t.Fatal(err)
 	}
 	u := openPlanets(d).everything()
-	if got := names(u.Systems[1].Planets); got != "Sol Light@sun Terra Nova@ Clock@earth Europa@ " || len(u.Systems[0].Planets) != 2 || u.Now != "w" || len(u.Packs) != 2 {
+	if got := names(u.Systems[1].Planets); got != "Sol Light@sun Solarium@ Clock@earth Europa@ " || len(u.Systems[0].Planets) != 2 || u.Now != "w" || len(u.Packs) != 2 {
 		t.Fatalf("%s %+v", got, u)
 	}
 	s.changeAll(func(u *universe) error { u.Now = "m"; return nil })
@@ -422,7 +422,7 @@ func TestSomeoneNew(t *testing.T) {
 	}
 	do("system-fill?id=first", "", 200) // no placeholders any more; what has an app stays
 	do("welcome", "", 200)
-	if order(a) != "Comet Quest, Terra Nova, Luna@earth, Game night" {
+	if order(a) != "Comet Quest, Solarium, Luna@earth, Game night" {
 		t.Error(order(a))
 	}
 	do("system-fill?id=first&with=placeholders", "", 400)
@@ -431,7 +431,7 @@ func TestSomeoneNew(t *testing.T) {
 		t.Error(order(a))
 	}
 	do("system-fill?id="+id, "", 200)
-	if order(a) != "Terra Nova" {
+	if order(a) != "Solarium" {
 		t.Error(order(a))
 	}
 	do("system-fill?id="+id+"&with=placeholders", "", 200)
@@ -579,5 +579,64 @@ func TestVenusJoins(t *testing.T) {
 		if s.joins("venus", "X:/P/Venus.exe"); find(s.all(), "venus") >= 0 {
 			t.Error("it came back")
 		}
+	}
+}
+
+// Terra Nova takes the Earth's place, and Luna goes round it again, also in a system whose rings seemed full before.
+func TestTerraNovaJoins(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"id":"mercury"},{"id":"venus"},{"id":"earth"},{"id":"mars"},{"id":"luna","at":"earth"},{"id":"planet-x"}`:                                                                                                                "mercury venus terra-nova mars planet-x",
+		`{"id":"mercury"},{"id":"venus"},{"id":"earth"},{"id":"mars"},{"id":"pallas"},{"id":"luna","at":"earth"},{"id":"jupitoria"},{"id":"a","path":"X:/a.exe"},{"id":"b","path":"X:/b.exe"},{"id":"plutonia"},{"id":"planet-x"}`: "mercury venus terra-nova mars pallas jupitoria a b plutonia planet-x",
+		`{"id":"mercury"},{"id":"earth"},{"id":"luna","at":"earth"},{"id":"q","name":"Board","path":"x:/p/terranovaboard.exe"}`:                                                                                                    "mercury terra-nova",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+in+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("terra-nova", "X:/P/TerraNovaBoard.exe"); err != nil {
+			t.Fatal(err)
+		}
+		var ring []string
+		all := openPlanets(d).all()
+		for _, p := range all {
+			if p.At == "" && p.ID != earth {
+				ring = append(ring, p.ID)
+			}
+		}
+		if got := strings.Join(ring, " "); got != want {
+			t.Errorf("%s: %s, want %s", in, got, want)
+		}
+		if l := all[find(all, "luna")]; l.At != "terra-nova" {
+			t.Error("Luna goes round", l.At)
+		}
+	}
+}
+
+// A step always goes past a planet that can be seen, never only past the fire.
+func TestStepPastTheFire(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[{"id":"mercury"},{"id":"earth"},{"id":"mars"}]}],"now":"m"}`), 0o600)
+	s := openPlanets(d)
+	if err := s.step("mars", -1); err != nil {
+		t.Fatal(err)
+	}
+	if l := s.all(); find(l, "mars") > find(l, "mercury") {
+		t.Error(l)
+	}
+}
+
+func TestFireColors(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "settings.json"), []byte(`{"noChecks":true,"timer":true}`), 0o600) // from 1.14.1
+	c := openChoices(d)
+	if c.fire() != (Fire{Strength: usualFire}) || !c.timer() || c.looks() {
+		t.Error(c.fire())
+	}
+	c.setFire(Fire{"#112233", "#aabbcc", "#ff00ff", 400})
+	if f := openChoices(d).fire(); f != (Fire{"#112233", "#aabbcc", "#ff00ff", 100}) || !openChoices(d).timer() {
+		t.Error(f)
+	}
+	c.setFire(Fire{"red;}", "#aabbcc", "#ff00ff", 0}) // not a color
+	if f := openChoices(d).fire(); f != (Fire{}) {
+		t.Error(f)
 	}
 }

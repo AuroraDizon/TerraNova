@@ -1,4 +1,4 @@
-// Terra Nova: a starry window on your PC where the sun and the planets open your apps, whichever you like.
+// Solarium: a starry window on your PC where the sun and the planets open your apps, whichever you like.
 package main
 
 import (
@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.14.1"
+const appVersion = "1.15.1"
 
 const firstPort = 47921
 
@@ -32,7 +32,7 @@ func main() {
 	if *dir == "" {
 		c, err := os.UserConfigDir()
 		if err != nil {
-			stopWith("Terra Nova couldn't find where Windows keeps settings. " + err.Error())
+			stopWith("Solarium couldn't find where Windows keeps settings. " + err.Error())
 		}
 		*dir = filepath.Join(c, "TerraNova")
 		profile = filepath.Join(*dir, "window")
@@ -41,9 +41,10 @@ func main() {
 		}
 	}
 	if err := os.MkdirAll(*dir, 0o700); err != nil {
-		stopWith("Terra Nova couldn't make its settings folder. " + err.Error())
+		stopWith("Solarium couldn't make its settings folder. " + err.Error())
 	}
-	// its first version was called Orrery; keep the places chosen there
+	// Solarium was called Terra Nova until 1.15.0, and keeps its settings in the folder of that name.
+	// its very first version was called Orrery; keep the places chosen there
 	mine := filepath.Join(*dir, "terranova.json")
 	if _, err := os.Stat(mine); os.IsNotExist(err) {
 		if b, err := os.ReadFile(filepath.Join(filepath.Dir(*dir), "Orrery", "orrery.json")); err == nil {
@@ -75,7 +76,7 @@ func main() {
 		}
 	}
 	if ln == nil {
-		stopWith("Terra Nova couldn't start. " + err.Error())
+		stopWith("Solarium couldn't start. " + err.Error())
 	}
 	b, _ := json.Marshal(session{a.port, a.token})
 	os.WriteFile(sesFile, b, 0o600)
@@ -90,7 +91,7 @@ func main() {
 	} else {
 		if openWindow(url, profile) != nil {
 			os.Remove(sesFile)
-			stopWith("Terra Nova couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
+			stopWith("Solarium couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
 		}
 		watchWindows(a.frames)
 	}
@@ -107,6 +108,10 @@ func main() {
 		}
 	}
 	if next == "" {
+		a.mu.Lock()
+		left := a.seen
+		a.mu.Unlock()
+		a.clock.halt(left)
 		os.Remove(sesFile)
 		return
 	}
@@ -132,12 +137,12 @@ func main() {
 	ok := filepath.Join(*dir, "update-ok")
 	if err := takeOver(exe, ok, append(args, "-updated", ok), 60*time.Second); err != nil {
 		exec.Command(exe, args...).Start()
-		showError("Terra Nova " + next + " couldn't start (" + err.Error() + "), so the version you had is back.")
+		showError("Solarium " + next + " couldn't start (" + err.Error() + "), so the version you had is back.")
 	}
 	os.Remove(ok)
 }
 
-// handOver: when Terra Nova is already running, bring that one forward (or give it a window again).
+// handOver: when Solarium is already running, bring that one forward (or give it a window again).
 func handOver(sesFile, profile string, noWindow bool) bool {
 	b, err := os.ReadFile(sesFile)
 	if err != nil {

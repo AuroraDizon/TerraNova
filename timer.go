@@ -329,11 +329,21 @@ func (c *Clock) run() {
 	}
 }
 
-// running is also true while the end is being announced, so that Terra Nova doesn't stop just then.
+// running is also true while the end is being announced, so that Solarium doesn't stop just then.
 func (c *Clock) running() bool {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.t.Running || c.busy
+}
+
+// halt pauses for a program that stops: what was worked until then is kept, and can go on another time.
+func (c *Clock) halt(at time.Time) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.t.Running {
+		c.stopAt(at)
+		save(c.dir, "timer", c.t)
+	}
 }
 
 func (c *Clock) quiet() bool {

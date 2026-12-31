@@ -1,5 +1,5 @@
 """Rewrites an .ico so that every size below 256 is a plain bitmap, as Windows' own tools do.
-python3 tools/icofix.py terranova.ico   (then tools/winres.py)"""
+python3 tools/icofix.py solarium.ico   (then tools/winres.py)"""
 import io, struct, sys
 from PIL import Image
 

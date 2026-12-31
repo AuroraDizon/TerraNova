@@ -1,7 +1,7 @@
 package main
 
 // The window's side of things: a small web server only this computer can reach, only with the
-// key handed to Terra Nova's own window.
+// key handed to Solarium's own window.
 
 import (
 	"crypto/rand"
@@ -66,9 +66,10 @@ func newID(n int) string {
 	return hex.EncodeToString(b)
 }
 
-// idle says the windows have been closed for a little while and no timer runs, so Terra Nova can stop.
+// idle says the windows have been closed for a little while, so Solarium stops: nothing of it stays behind unseen,
+// unless a timer runs and was meant to go on.
 func (a *App) idle() bool {
-	if a.clock.running() {
+	if a.clock.running() && a.choices.linger() {
 		return false
 	}
 	a.mu.Lock()
@@ -99,11 +100,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	// a web page somewhere else can't reach in under another name
 	if r.Host != fmt.Sprintf("127.0.0.1:%d", a.port) {
-		http.Error(w, "Terra Nova only answers on this computer.", 403)
+		http.Error(w, "Solarium only answers on this computer.", 403)
 		return
 	}
 	switch p := r.URL.Path; {
-	case p == "/ping": // a second start of Terra Nova asks the first one to open up
+	case p == "/ping": // a second start of Solarium asks the first one to open up
 		if !same(r.Header.Get("X-TerraNova"), a.token) {
 			http.Error(w, "no", 403)
 			return
@@ -132,12 +133,12 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case strings.HasPrefix(p, "/api/"):
 		c, err := r.Cookie(a.cookie())
 		if err != nil || !same(c.Value, a.token) {
-			fail(w, 401, "Open Terra Nova from its icon to get in.")
+			fail(w, 401, "Open Solarium from its icon to get in.")
 			return
 		}
 		// other programs on this computer have pages too (same address, other port): only ours may ask
 		if o := r.Header.Get("Origin"); o != a.origin() && !(o == "" && r.Header.Get("Sec-Fetch-Site") == "same-origin") {
-			fail(w, 403, "Not from Terra Nova's window.")
+			fail(w, 403, "Not from Solarium's window.")
 			return
 		}
 		a.api(w, r, strings.TrimPrefix(p, "/api/"))
@@ -245,8 +246,8 @@ func (a *App) open(w http.ResponseWriter, p Planet) {
 	reply(w, 200, map[string]any{})
 }
 
-// follow brings a just opened app in front of Terra Nova: Windows can leave it behind, because it was
-// Edge that got the click, not Terra Nova.
+// follow brings a just opened app in front of Solarium: Windows can leave it behind, because it was
+// Edge that got the click, not Solarium.
 func follow(window func() uintptr) {
 	for end := time.Now().Add(15 * time.Second); time.Now().Before(end); time.Sleep(200 * time.Millisecond) {
 		if h := window(); h != 0 {
@@ -281,7 +282,7 @@ func (a *App) look() {
 			a.store.set(k.id, place{Path: p})
 		}
 	}
-	for _, id := range []string{"europa", "pallas", "jupitoria", "plutonia", "mars", "venus"} { // new in 1.8.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0 and 1.14.0
+	for _, id := range []string{"europa", "pallas", "jupitoria", "plutonia", "mars", "venus", "terra-nova"} { // new in 1.8.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0 and 1.15.0
 		if exe := a.store.get(id).Path; isFile(exe) {
 			a.planets.joins(id, exe)
 		}
@@ -316,7 +317,7 @@ func (a *App) state() []byte {
 	}
 	a.mu.Unlock()
 	planets, gone := a.planetState()
-	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "timerOn": a.choices.timer(), "leaving": leaving, "gone": gone, "version": appVersion, "timer": a.clock.state(), "pins": a.frames.pinned(), "song": a.song.state()})
+	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "timerOn": a.choices.timer(), "fire": a.choices.fire(), "linger": a.choices.linger(), "leaving": leaving, "gone": gone, "version": appVersion, "timer": a.clock.state(), "pins": a.frames.pinned(), "song": a.song.state()})
 	return b
 }
 

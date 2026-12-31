@@ -56,7 +56,7 @@ func TestProgramsOnWindows(t *testing.T) {
 	win, _ := windows.GetWindowsDirectory()
 	menu, _ := windows.KnownFolderPath(windows.FOLDERID_Programs, 0)
 	note := filepath.Join(win, "notepad.exe")
-	dir := filepath.Join(menu, "Terra Nova test")
+	dir := filepath.Join(menu, "Solarium test")
 	defer os.RemoveAll(dir)
 	makeLink(t, filepath.Join(dir, "Test Notes.lnk"), note, "", "")
 	makeLink(t, filepath.Join(dir, "Test Ärger ☾.lnk"), note, `/x "a b"`, filepath.Join(win, "regedit.exe"))

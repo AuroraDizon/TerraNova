@@ -1,6 +1,6 @@
 package main
 
-// Everything Terra Nova asks of Windows itself: likely folders, what a program is, opening programs,
+// Everything Solarium asks of Windows itself: likely folders, what a program is, opening programs,
 // choosing a file, and windows.
 
 import (
@@ -219,7 +219,7 @@ func openWindow(address, profile string) error {
 
 func showError(msg string) {
 	m, _ := windows.UTF16PtrFromString(msg)
-	t, _ := windows.UTF16PtrFromString("Terra Nova")
+	t, _ := windows.UTF16PtrFromString("Solarium")
 	windows.MessageBox(0, m, t, windows.MB_ICONERROR)
 }
 
@@ -265,7 +265,7 @@ func oursInFront() bool {
 }
 
 // raise brings a window to the front. Windows only lets the program that had the last input do
-// that, and the click went to Edge, so Terra Nova first sends a mouse movement of nothing.
+// that, and the click went to Edge, so Solarium first sends a mouse movement of nothing.
 func raise(h uintptr) {
 	if r, _, _ := pIsIconic.Call(h); r != 0 {
 		pShowWindow.Call(h, 9) // SW_RESTORE
@@ -295,7 +295,7 @@ var (
 	fmtAppUserModel  = guid{0x9F4C2855, 0x9F79, 0x4B39, [8]byte{0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3}}
 )
 
-// watchWindows gives Terra Nova's windows their own taskbar button and icon; otherwise Windows would
+// watchWindows gives Solarium's windows their own taskbar button and icon; otherwise Windows would
 // count them as Edge, or group them with another app made the same way. It also puts them where they
 // were last time and keeps them on top of other apps if asked.
 func watchWindows(fr *Frames) {
@@ -332,7 +332,7 @@ func watchWindows(fr *Frames) {
 
 var icons = map[int]uintptr{} // by size; only nameWindows uses it
 
-// giveIcon puts Terra Nova's own icon on its window and taskbar button. The browser would show the
+// giveIcon puts Solarium's own icon on its window and taskbar button. The browser would show the
 // one it remembers for the page, which can be an older one, and may put that back later. When the
 // window doesn't say which icon it has, it's only set again if unsure is true.
 func giveIcon(h uintptr, first, unsure bool) {
@@ -386,7 +386,7 @@ func tag(h uintptr, exe string) bool {
 		runtime.KeepAlive(p)
 	}
 	set(2, `"`+exe+`"`) // the name, command and icon first: Windows reads them when the ID changes
-	set(4, "Terra Nova")
+	set(4, "Solarium")
 	set(3, iconPlace(exe)+",0")
 	set(5, taskbarID)
 	return true

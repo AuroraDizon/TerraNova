@@ -1,6 +1,6 @@
 package main
 
-// Our own seven apps, where they are on this PC, and finding them.
+// Our own eleven apps, where they are on this PC, and finding them.
 
 import (
 	"bytes"
@@ -42,14 +42,14 @@ func withServer(name string) func(class, title string) bool {
 	}
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Terra Nova itself are drawn in.
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Solarium itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
-// Terra Nova's own windows, by page. Their titles are how it finds them again.
-var pages = map[string]string{"main": "Terra Nova", "timer": "Timer · Terra Nova", "charts": "Charts · Terra Nova",
-	"ideas": "Ideas · Terra Nova", "hansei": "Hansei · Terra Nova"}
+// Solarium's own windows, by page. Their titles are how it finds them again.
+var pages = map[string]string{"main": "Solarium", "timer": "Timer · Solarium", "charts": "Charts · Solarium",
+	"ideas": "Ideas · Solarium", "hansei": "Hansei · Solarium"}
 
-// pageOf says which of Terra Nova's windows this is, or "".
+// pageOf says which of Solarium's windows this is, or "".
 func pageOf(class, title string) string {
 	for id, t := range pages {
 		if class == edgeClass && title == t {
@@ -75,6 +75,8 @@ var kinds = []kind{
 	{"pallas", "Pallas", "Dictation: writes down what you say", exeName("Pallas"), titled("Pallas"), "", nil},
 	{"jupitoria", "Jupitoria", "Converts, renames and tidies your files", exeName("Jupitoria"), withServer("Jupitoria"), "", nil},
 	{"plutonia", "Plutonia", "Series bibles, PDFs and ebooks", exeName("Plutonia"), titled("Plutonia"), "", nil},
+	// its window and program have longer names, so that nothing takes it for Solarium, which was called Terra Nova until 1.14.1
+	{"terra-nova", "Terra Nova", "To-do board, focus timer and statistics", exeName("TerraNovaBoard"), titled("Terra Nova · Board"), "", nil},
 	{"mars", "Mars", "Maps of lands, seas and stars", exeName("Mars"), titled("Mars"), "", nil},
 	{"venus", "Venus", "Reads aloud whatever you highlight", exeName("Venus"), titled("Venus"), "", nil},
 }
@@ -90,7 +92,7 @@ func kindOf(id string) *kind {
 
 type place struct {
 	Path   string `json:"path"`
-	Picked bool   `json:"picked"` // chosen by hand, so Terra Nova never swaps it for another copy
+	Picked bool   `json:"picked"` // chosen by hand, so Solarium never swaps it for another copy
 }
 
 // Store remembers the places in %AppData%\TerraNova\terranova.json.

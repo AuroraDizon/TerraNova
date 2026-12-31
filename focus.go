@@ -1,6 +1,6 @@
 package main
 
-// What the timer, the charts and the writing boxes ask for, and Terra Nova's windows.
+// What the timer, the charts and the writing boxes ask for, and Solarium's windows.
 
 import (
 	"encoding/json"
@@ -94,7 +94,7 @@ func (a *App) rang(string) {
 		a.seen = time.Now().Add(30 * time.Second) // wait for the new window
 	}
 	a.mu.Unlock()
-	if !open {
+	if !open && a.choices.linger() {
 		openWindow(a.ticket("timer"), a.profile)
 	}
 }
@@ -104,14 +104,14 @@ func (a *App) focusAPI(w http.ResponseWriter, r *http.Request, what string) bool
 	q := r.URL.Query()
 	saved := func(err error) {
 		if err != nil {
-			fail(w, 500, "Terra Nova couldn't save that. "+err.Error())
+			fail(w, 500, "Solarium couldn't save that. "+err.Error())
 			return
 		}
 		reply(w, 200, map[string]any{})
 	}
 	body := func(v any) bool {
 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<20)).Decode(v) != nil {
-			fail(w, 400, "Terra Nova couldn't read that.")
+			fail(w, 400, "Solarium couldn't read that.")
 			return false
 		}
 		return true
@@ -230,7 +230,7 @@ func (c *Clock) bringIn(name string, b []byte) (got added, err error) {
 	return
 }
 
-// forgetToggl takes everything from Toggl out again and leaves Terra Nova's own time.
+// forgetToggl takes everything from Toggl out again and leaves Solarium's own time.
 func (c *Clock) forgetToggl() error {
 	c.mu.Lock()
 	own := []Entry{}

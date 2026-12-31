@@ -1,3 +1,4 @@
+let flame, lit = "", choosing, chosen; // the moving fire (fire.js), how it's lit, and colors on their way to being kept
 const places = $("#places"), bodies = new Map(); // by the planet's id
 const metals = ["silver", "gold", "copper", "red", "blue", "green", "violet", "black"];
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -75,25 +76,24 @@ const system = (() => {
     const step = i => far[i] / far[n - 1];
     const fx = i => usual ? [.43, .7, 1][i] : n < 3 ? [n === 1 ? .7 : .6, 1][i] : (n > 4 ? .36 : .43) + (n > 4 ? .64 : .57) * step(i);
     const fy = i => usual ? [.6, .71, 1][i] : n < 3 ? [n === 1 ? .74 : .65, 1][i] : .56 + .44 * step(i) ** 1.3;
-    let rx = W / 2 - wide - 20, ry = H / 2 - 98 * k / 2 - 38;
-    const near = Math.max(...ring.map((p, i) => p.moons.length ? px(i) : 0)), moon = {rx: 122 * k, ry: usual ? 104 * k : near / 2 + 56 * k, px: 46 * k, down: 14 * k};
+    const fire = {rx: W / 2 - Math.max(26, W * .055), ry: H / 2 - Math.max(24, H * .085)}; // everything stays inside it
+    let rx = fire.rx - wide - 6, ry = fire.ry - 98 * k / 2 - name * 1.1 - 4;
+    const near = Math.max(0, ...ring.map((p, i) => p.moons.length ? px(i) : 0)), moon = {rx: 122 * k, ry: usual ? 104 * k : near / 2 + 56 * k, px: 46 * k, down: 14 * k};
     ring.forEach((p, i) => { // moons stay inside the window too
       if (!p.moons.length) return;
-      rx = Math.min(rx, (W / 2 - moon.rx - Math.max(moon.px, ...p.moons.map(m => m.wide * name)) / 2 - 4) / fx(i));
-      ry = Math.min(ry, (H / 2 - moon.ry - moon.down - moon.px / 2 - name * 1.2 - 6) / fy(i));
+      rx = Math.min(rx, (fire.rx - moon.rx - Math.max(moon.px, ...p.moons.map(m => m.wide * name)) / 2 - 4) / fx(i));
+      ry = Math.min(ry, (fire.ry - moon.ry - moon.down - moon.px / 2 - name * 1.2 - 6) / fy(i));
     });
     const size = ring.map((p, i) => ({rx: Math.max(rx * fx(i), i ? 0 : sun / 2 + 74 * f), ry: ry * fy(i), px: px(i)}));
     if (usual) moon.rx = Math.max(76 * k, Math.min(moon.rx, size[1].rx - sun / 2 - 30 * k));
-    return {ring, size, moons, name, k, f, start: [], moon, sun: Math.max(44, Math.min(sun, 2 * (size[0].ry - size[0].px / 2 - 5)))};
+    return {ring, size, moons, name, k, f, start: [], moon, fire, sun: n ? Math.max(44, Math.min(sun, 2 * (size[0].ry - size[0].px / 2 - 5))) : sun};
   }
-  // our own four keep the places they always had; for others, try many and take the roomiest
+  // try many arrangements and take the roomiest
   function plan(){
-    const all = [...bodies.values()], ring = all.filter(p => p.at === ""), moons = all.filter(p => p.at && p.at !== "sun").length;
+    // Solarium is the fire round all of them; what used to go round it has an orbit of its own
+    const all = [...bodies.values()].filter(p => p.id !== "earth"), ring = all.filter(p => p.at === "" || p.at === "earth"), moons = all.length - ring.length - all.filter(p => p.at === "sun").length;
+    if (!ring.length) return {...sizes(ring, 0, 1), start: []};
     for (const p of ring) p.moons = all.filter(m => m.at === p.id);
-    if (ring.length === 3 && ring[1].id === "earth" && moons === ring[1].moons.length && moons < 2) {
-      const s = sizes(ring, moons, 1); s.start = [3.5, 5.75, .75]; s.enough = -1e9;
-      if (ring.every(p => p.wide < 5.5)) return s;
-    }
     let best = null, most = -1e9;
     for (let f = 1; f > .42; f *= .92) {
       const s = sizes(ring, moons, f);
@@ -124,7 +124,7 @@ const system = (() => {
       orbits[i].classList.toggle("moon", !!o.of); orbits[i].of = o.of;
     });
     root.style.setProperty("--name", now.name + "px");
-    lay();
+    lay(); burn();
     for (const x of at(now, 0)) x.p.el.style.setProperty("--s", x.s + "px");
     $(".sun", root).style.setProperty("--s", now.sun + "px");
     place();
@@ -135,6 +135,12 @@ const system = (() => {
     if (!o) return belt.clear();
     const near = way => Math.min(70 * now.k, ...[i - 1, i + 1].filter(j => now.size[j]).map(j => Math.abs(now.size[j][way] - o[way]) * .62));
     belt.lay(W, H, o.rx, o.ry, near("rx"), near("ry"), now.k);
+  }
+  // the fire is a picture of a circle, .74 as wide as the picture, stretched round the whole system
+  function burn(){
+    const p = bodies.get("earth"), {rx, ry} = now.fire; if (!p) return;
+    Object.assign($("img", p.el).style, {width: rx * 2 / .74 + "px", height: ry * 2 / .74 + "px"});
+    p.el.style.setProperty("--low", ry + "px");
   }
   function place(){
     const all = at(now, turn);
@@ -172,20 +178,20 @@ const system = (() => {
       for (const x of list) {
         let p = old.get(x.id);
         if (!p) {
-          const el = make("button", {type: "button"}, make("span", {className: "pic"}), make("b"), make("time"), make("span", {className: "tip"}));
-          if (x.id === "earth") el.id = "earth"; else $("time", el).remove();
+          const fire = x.id === "earth"; // Solarium itself: only to look at, the gear has its settings
+          const el = make(fire ? "div" : "button", fire ? {} : {type: "button"}, make("span", {className: "pic"}), make("b", {hidden: fire}), make("span", {className: "tip", hidden: fire}));
+          if (x.id === "earth") { el.id = "earth"; $(".pic", el).innerHTML = '<img src="img/solarium-fire.webp" alt="" draggable="false">'; flame = moveFire($("img", el), () => document.body.dataset.view === "planets"); flame.el = el; lit = ""; light(state.fire); }
           el.dataset.id = x.id;
           p = {el, id: x.id, moons: [], wide: 0};
-          el.onclick = () => x.id !== "earth" ? start(x.id) : state.timerOn ? focusOn() : openAt(() => edit("earth"));
-          el.oncontextmenu = () => { openAt(() => edit(x.id)); };
+          if (!fire) { el.onclick = () => start(x.id); el.oncontextmenu = () => { openAt(() => edit(x.id)); }; }
         }
         if (p.at !== x.at || p.name !== x.name) p.wide = 0;
         p.at = x.at; p.name = x.name;
-        const el = p.el, middle = x.at === "sun", kind = "body " + (middle ? "sun" : x.at ? "planet a-moon" : "planet");
-        for (const c of ["sun", "planet", "a-moon", "body"]) el.classList.toggle(c, kind.split(" ").includes(c));
+        const el = p.el, middle = x.at === "sun", kind = x.id === "earth" ? "halo" : "body " + (middle ? "sun" : x.at && x.at !== "earth" ? "planet a-moon" : "planet");
+        for (const c of ["sun", "planet", "a-moon", "body", "halo"]) el.classList.toggle(c, kind.split(" ").includes(c));
         if (middle) { el.style.transform = ""; el.style.zIndex = ""; el.classList.remove("under", "above"); }
         if (x.ring) el.dataset.metal = x.ring; else delete el.dataset.metal;
-        dress($(".pic", el), x);
+        if (x.id !== "earth") dress($(".pic", el), x);
         const name = $("b", el), tip = $(".tip", el), text = x.found ? x.about : state.looking && x.looked ? `Looking for ${x.name}…` : `I can't find ${x.name}. Click to show me where it is.`;
         if (name.textContent !== x.name) name.textContent = x.name;
         if (tip.textContent !== text) tip.textContent = text;
@@ -204,7 +210,7 @@ const system = (() => {
 const bare = make("button", {type: "button", className: "body sun", onclick: () => openAt(() => part("add"))},
   make("span", {className: "pic"}, make("img", {src: "img/sun.webp", alt: ""})), make("b", {textContent: "The sun"}), make("span", {className: "tip", textContent: "It doesn't open anything yet. Click to add an app."}));
 
-/* Behind the Earth is the timer, when it's turned on in the Earth's settings. */
+/* Behind the fire is the timer, when it's turned on in Solarium's settings. */
 function view(name){
   document.body.dataset.view = name;
   $("#system").inert = name !== "planets"; $("#focus").inert = name !== "focus";
@@ -213,10 +219,6 @@ view("planets");
 function focusOn(){ view("focus"); $("#play").focus({focusVisible: false}); }
 $("#back").onclick = () => view("planets");
 addEventListener("keydown", e => { if (e.key === "Escape" && document.body.dataset.view === "focus" && !$("[popover]:popover-open")) view("planets"); });
-setInterval(() => {
-  const t = state?.timer, s = state?.timerOn && !t.ready && !t.done ? clock(left(t)) : "", el = $("#earth time");
-  if (el && el.textContent !== s) el.textContent = s;
-}, 250);
 
 const planet = id => state.planets.find(p => p.id === id);
 async function start(id){
@@ -252,7 +254,7 @@ function done(){ if (home) part(home); else places.close(); }
 function part(name, forPlanet = ""){
   filling = forPlanet; fromEdit = false;
   if (name === "add") $("#add-title").textContent = !filling ? "Add an app or website" : planet(filling).placeholder ? "Choose what it opens" : `What should ${planet(filling).name} open?`;
-  for (const s of places.children) s.hidden = s.dataset.part !== name;
+  places.dataset.on = name; for (const s of places.children) s.hidden = s.dataset.part !== name;
   places.scrollTop = 0;
   if (name !== "edit" && name !== "planets") editing = "";
   if (name !== "system" && name !== "planets") changing = "";
@@ -272,16 +274,16 @@ function row(p){
 function showList(){
   const list = $("#mine"), order = [];
   for (const p of state.planets.filter(p => p.at === "sun")) order.push(p);
-  for (const p of state.planets.filter(p => p.at === "")) order.push(p, ...state.planets.filter(m => m.at === p.id));
+  for (const p of state.planets.filter(p => p.id !== "earth" && (p.at === "" || p.at === "earth"))) order.push(p, ...state.planets.filter(m => m.at === p.id));
   // keep the rows, so that a button being used isn't replaced under the mouse
   const rows = new Map([...list.children].map(li => [li.dataset.row, li]));
   order.forEach((p, i) => {
     const li = rows.get(p.id) || row(p); rows.delete(p.id);
     if (list.children[i] !== li) { const f = li.contains(document.activeElement) && document.activeElement; list.insertBefore(li, list.children[i] || null); f && f.focus(); }
-    li.classList.toggle("goes-round", !!p.at && p.at !== "sun");
+    li.classList.toggle("goes-round", !!p.at && p.at !== "sun" && p.at !== "earth");
     dress($(".pic", li), p);
     $("b", li).textContent = p.name;
-    const where = $(".path", li), text = p.id === "earth" ? (state.timerOn ? "Your focus timer" : "Settings") : p.placeholder ? "A placeholder: nothing yet" : p.found ? p.path : state.looking && p.looked ? "Looking…" : p.path ? "Not there any more: " + p.path : "Not found yet";
+    const where = $(".path", li), text = p.placeholder ? "A placeholder: nothing yet" : p.found ? p.path : state.looking && p.looked ? "Looking…" : p.path ? "Not there any more: " + p.path : "Not found yet";
     where.textContent = where.title = text;
     const near = order.filter(q => q.at === p.at), n = near.indexOf(p);
     for (const b of li.querySelectorAll("[data-by]")) {
@@ -339,27 +341,21 @@ function showEdit(){
   if (!p) return; // news of it is on its way
   dress($("#look-at .pic"), p);
   if (p.ring) $("#look-at").dataset.metal = p.ring; else delete $("#look-at").dataset.metal;
-  const name = $("#its-name"), timer = p.id === "earth";
+  const name = $("#its-name");
   if (document.activeElement !== name || !name.value) name.value = p.name;
-  $("#its-timer").hidden = !timer; $("#its-app").hidden = timer;
-  $("#its-timer input").checked = state.timerOn;
-  $("#its-timer small").textContent = state.timerOn ? `Click ${p.name} to open it. To come back here, right-click ${p.name}.` : "An hourglass to work by, with sounds, charts, ideas and hansei.";
   $("#its-app output").textContent = p.placeholder ? "Nothing yet" : p.found ? p.path : "Not found yet";
   $("#its-choose").textContent = p.placeholder ? "Choose what it opens" : "Change";
   $("#its-own").textContent = p.builtIn ? "Its own logo" : p.site ? "The website's icon" : "The app's icon"; $("#its-own").hidden = p.placeholder || p.builtIn && p.ownPicture && !p.ring;
   showRings($("#its-ring"), p, c => tell(`ring?id=${editing}&color=${c}`));
-  const where = $("#its-place select"), others = state.planets.filter(q => q.at === "" && q.id !== p.id);
-  $("#its-place").hidden = timer;
+  const where = $("#its-place select"), others = state.planets.filter(q => q.at === "" && q.id !== p.id && q.id !== "earth");
   const opts = [["", "On a ring of its own"], ["sun", "In the middle, as the sun"], ...others.map(q => [q.id, `Going round ${q.name}, as a moon`])];
   const elsewhere = state.systems.filter(x => !x.now).map(x => ["to:" + x.id, x.name]), key = JSON.stringify([opts, elsewhere]), option = ([value, textContent]) => make("option", {value, textContent});
   if (where.now !== key) {
     where.now = key; where.replaceChildren(...opts.map(option));
     if (elsewhere.length) where.append(make("optgroup", {label: "Move it to another system"}, ...elsewhere.map(option)));
   }
-  where.value = p.at;
-  $("#its-remove").style.visibility = timer ? "hidden" : "";
+  where.value = p.at === "earth" ? "" : p.at;
 }
-$("#its-timer input").onchange = e => tell("use-timer?on=" + +e.target.checked).then(showEdit);
 $("#its-name").onchange = e => tell("name?id=" + editing, e.target.value).then(showEdit);
 $("#its-name").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 $("#its-choose").onclick = () => { const id = editing; part("add", id); fromEdit = true; };
@@ -467,7 +463,7 @@ addEventListener("keydown", e => { // the arrow keys flip too
   flip(state.systems[(state.systems.indexOf(here()) + by + n) % n].id);
 });
 
-/* The planets that come with Terra Nova. */
+/* The planets that come with Solarium. */
 const sets = {
   "Our solar system": {"sol-mercury": "Mercury", "sol-venus": "Venus", "sol-earth": "Earth", "sol-moon": "Moon", "sol-mars": "Mars", "sol-jupiter": "Jupiter", "sol-saturn": "Saturn", "sol-uranus": "Uranus", "sol-neptune": "Neptune"},
   "Rocky worlds": {"rocky-desert": "Desert", "rocky-ocean": "Ocean", "rocky-jungle": "Jungle", "rocky-violet": "Violet", "rocky-lava": "Lava", "rocky-crater": "Craters"},
@@ -491,16 +487,42 @@ for (const b of $("#system-start .set").children) b.onclick = () => tell(`system
 $("#welcome-done").onclick = () => tell("welcome");
 $("#welcome-blank").onclick = async () => { await tell("system-fill?id=" + here().id); await tell("welcome"); say("Click the sun to add your first app.", 6000); };
 let later = "";
+/* The fire's colors: some to choose from, or your own three, and how much of it shows. */
+const fires = {
+  "Solarium": ["", "", "", "#1238c0", "#6ab4ff", "#8a3fd8"], "Violet": ["#5a1fd0", "#b48aff", "#ff5fd2"], "Northern lights": ["#0b8f7a", "#7dffb8", "#a04dff"], "Emerald": ["#067a4e", "#5ff0b0", "#3f8cff"],
+  "Deep sea": ["#0a4f8f", "#3fe0d8", "#1f7bff"], "Ice": ["#4a8fc0", "#e6f6ff", "#8fd0ff"], "Real fire": ["#c93a06", "#ffb13d", "#ff2a1a"], "Gold": ["#a86a10", "#ffe08a", "#ff8a3c"],
+  "Sunset": ["#b02a5c", "#ff9a4d", "#6a3df0"], "Crimson": ["#a30f1c", "#ff6a5a", "#ff2f8e"], "Rose": ["#c2306e", "#ffa6c9", "#9a5cff"], "Poison": ["#3f8a0c", "#d0ff5a", "#8a2be2"],
+  "Silver": ["#5f6878", "#f0f3fa", "#9aa6c4"], "Raven": ["#3a3a46", "#b9b3a6", "#7a45d6"]};
+function light(f){ // as it's kept, or while a color is being chosen
+  if (!flame || !f) return; const now = JSON.stringify(f); if (now === lit) return; lit = now;
+  flame.colors(f.main ? [f.main, f.second, f.accent] : null); flame.el.style.setProperty("--fire", f.strength / 100);
+}
+watch(s => { if (!choosing) light(s.fire); if (!$("[data-part=fire]").hidden && !choosing) showFire(); });
+function setFire(f){ chosen = f; light(f); clearTimeout(choosing); choosing = setTimeout(async () => { await tell("fire?" + new URLSearchParams(f)); choosing = 0; chosen = null; showFire(); }, 200); }
+function showFire(){
+  const f = state.fire, own = Object.values(fires).every(([m, s, a]) => m !== f.main || s !== f.second || a !== f.accent), [m, s, a] = f.main ? [f.main, f.second, f.accent] : fires.Solarium.slice(3), box = $("#fires");
+  if (!box.children.length) for (const [n, c] of Object.entries(fires)) { const [x, y, z] = c.slice(-3), b = make("button", {type: "button", onclick: () => setFire({main: c[0], second: c[1], accent: c[2], strength: +$("#fire-strength").value})}, make("i"), make("span", {textContent: n})); b.style.cssText = `--m:${x};--s2:${y};--a:${z}`; b.dataset.fire = n; box.append(b); }
+  for (const b of box.children) b.setAttribute("aria-pressed", !own && fires[b.dataset.fire][0] === f.main && fires[b.dataset.fire][1] === f.second);
+  for (const [id, v] of [["main", m], ["second", s], ["accent", a]]) if (document.activeElement !== $("#fire-" + id) || $("#fire-" + id).value !== v) $("#fire-" + id).value = v;
+  if (document.activeElement !== $("#fire-strength")) $("#fire-strength").value = f.strength;
+}
+const picked = () => ({main: $("#fire-main").value, second: $("#fire-second").value, accent: $("#fire-accent").value, strength: +$("#fire-strength").value});
+for (const id of ["main", "second", "accent"]) $("#fire-" + id).oninput = () => setFire(picked());
+$("#fire-strength").oninput = e => setFire({...(chosen || state.fire), strength: +e.target.value});
+$("#fire-open").onclick = () => { part("fire"); showFire(); };
+$("#linger").onchange = e => tell("timer-linger?on=" + +e.target.checked);
+$("#focus-on").onchange = e => tell("use-timer?on=" + +e.target.checked);
+$("#focus-open").onclick = () => { places.close(); focusOn(); };
 $("#looks").onchange = e => tell("update-checks?on=" + +e.target.checked);
 $("#look-newer").onclick = async () => { say("Looking…", 0); try { say((await ask("update-look")).found ? "There's a new version." : "You have the newest version."); } catch (e) { say(e.message, 9000); } };
 $("#licenses").onclick = () => window.open("/licenses.txt", "terranova-licenses", "popup,width=760,height=760");
 function showNews(){
   $("#welcome").hidden = !state.welcome;
-  $("#version").textContent = "Terra Nova " + state.version; $("#looks").checked = state.looks;
+  $("#version").textContent = "Solarium " + state.version; $("#looks").checked = state.looks; $("#focus-on").checked = state.timerOn; $("#focus-open").hidden = $("#linger-row").hidden = !state.timerOn; $("#linger").checked = state.linger;
   const u = state.update, box = $("#newer"), [wait, go] = box.querySelectorAll("button"), busy = u?.stage === "getting";
   box.hidden = !u || u.version === later && !u.stage;
   if (!u) return;
-  $("p", box).textContent = u.error || (busy ? `Getting Terra Nova ${u.version}… ${u.percent}%` : `Terra Nova ${u.version} is out.`);
+  $("p", box).textContent = u.error || (busy ? `Getting Solarium ${u.version}… ${u.percent}%` : `Solarium ${u.version} is out.`);
   go.textContent = !u.easy ? "See it" : u.error ? "Try again" : "Update"; go.disabled = busy; wait.hidden = busy;
   go.onclick = () => tell(u.easy ? "update" : "update-page"); wait.onclick = () => { later = u.version; box.hidden = true; };
 }

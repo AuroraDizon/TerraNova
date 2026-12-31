@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	earth      = "earth" // Terra Nova itself: its settings, or the timer when that's on. It always stays
+	earth      = "earth" // Solarium itself: its settings, or the timer when that's on. It always stays
 	inMiddle   = "sun"
 	maxOnRing  = 10 // planets round the sun; more go round another planet
 	maxMoons   = 3
@@ -30,7 +30,7 @@ const (
 
 var rings = []string{"silver", "gold", "copper", "red", "blue", "green", "violet", "black"}
 
-// Planet is one body in the sky. Our own apps have their kind's id, and are looked for by Terra Nova.
+// Planet is one body in the sky. Our own apps have their kind's id, and are looked for by Solarium.
 type Planet struct {
 	ID   string `json:"id"`
 	Name string `json:"name,omitempty"` // "" is the kind's own name
@@ -44,7 +44,7 @@ type Planet struct {
 // Look is the picture of a planet or a system.
 type Look struct {
 	Pic   string `json:"pic,omitempty"`   // a file in the pictures folder; "" is the kind's logo
-	Icon  string `json:"icon,omitempty"`  // or one of the planets that come with Terra Nova
+	Icon  string `json:"icon,omitempty"`  // or one of the planets that come with Solarium
 	Ring  string `json:"ring,omitempty"`  // the metal round the picture; "" is none
 	Fill  bool   `json:"fill,omitempty"`  // the picture fills the whole disc
 	Light bool   `json:"light,omitempty"` // a dark logo, which needs a light disc
@@ -58,7 +58,7 @@ func (p Planet) title() string {
 	if k := kindOf(p.ID); k != nil {
 		return k.name
 	}
-	return "Terra Nova"
+	return "Solarium"
 }
 
 func (p Planet) builtIn() bool { return p.ID == earth || kindOf(p.ID) != nil }
@@ -142,7 +142,7 @@ func openPlanets(dir string) *Planets {
 			}
 		}
 		if find(l, earth) < 0 {
-			l = append(l, Planet{ID: earth}) // Terra Nova is in every system
+			l = append(l, Planet{ID: earth}) // Solarium is in every system
 		}
 		x.Planets = settle(l)
 	}
@@ -150,7 +150,7 @@ func openPlanets(dir string) *Planets {
 	return s
 }
 
-// usedBefore says whether an older Terra Nova, which opened only our own four apps, was used here.
+// usedBefore says whether an older Solarium, which opened only our own four apps, was used here.
 func usedBefore(dir string) bool {
 	if b, _ := os.ReadFile(filepath.Join(dir, "last-version")); newer(string(b), "1.4.9") {
 		return false
@@ -163,7 +163,7 @@ func usedBefore(dir string) bool {
 	return false
 }
 
-// firstFour are the planets Terra Nova had before 1.5.0.
+// firstFour are the planets Solarium had before 1.5.0.
 func firstFour() []Planet {
 	return []Planet{{ID: "sol-light", At: inMiddle}, {ID: "mercury"}, {ID: earth}, {ID: "luna", At: earth}, {ID: "planet-x"}}
 }
@@ -173,13 +173,27 @@ func firstFour() []Planet {
 // program become it. Pallas goes beside the Earth, so that the asteroid belt lies between the inner and outer planets.
 // Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
 // Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt,
-// and Venus just inside the Earth's ring.
+// and Venus just inside the Earth's ring. Terra Nova, the board, takes the place of the Earth, which no longer shows as
+// a planet since 1.15.0, and with it what went round it: Luna.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
 		return nil
 	}
 	return s.changeAll(func(u *universe) error {
+		if id == "terra-nova" {
+			defer func() {
+				for _, x := range u.Systems {
+					if i := find(x.Planets, id); i >= 0 && x.Planets[i].At == "" {
+						for m := range x.Planets {
+							if x.Planets[m].At == earth {
+								x.Planets[m].At = id
+							}
+						}
+					}
+				}
+			}()
+		}
 		u.Packs = append(slices.Clone(u.Packs), mark)
 		best, most, there := 0, 0, false
 		for i, x := range u.Systems {
@@ -225,7 +239,9 @@ func (s *Planets) joins(id, exe string) error {
 						after = m
 					}
 					l = slices.Insert(l[:n:n], after+1, l[n])
-				} else if e := find(l, earth); id == "venus" && l[n].At == "" && e >= 0 && l[e].At == "" {
+				} else if e := earthly(l); id == "venus" && l[n].At == "" && e >= 0 && l[e].At == "" {
+					l = slices.Insert(l[:n:n], e, l[n])
+				} else if e := find(l, earth); id == "terra-nova" && l[n].At == "" && e >= 0 {
 					l = slices.Insert(l[:n:n], e, l[n])
 				} else if x := find(l, "planet-x"); id == "plutonia" && l[n].At == "" && x >= 0 && l[x].At == "" {
 					l = slices.Insert(l[:n:n], x, l[n])
@@ -235,6 +251,14 @@ func (s *Planets) joins(id, exe string) error {
 		}
 		return nil
 	})
+}
+
+// earthly says where the Earth's place is: Terra Nova's, or else Solarium's own.
+func earthly(l []Planet) int {
+	if i := find(l, "terra-nova"); i >= 0 {
+		return i
+	}
+	return find(l, earth)
 }
 
 const vacant = "Your app" // under a placeholder
@@ -261,7 +285,7 @@ func find(l []Planet, id string) int {
 
 func count(l []Planet, at string) (n int) {
 	for _, p := range l {
-		if p.At == at {
+		if p.At == at && p.ID != earth { // Solarium itself is the fire round them, and has no ring
 			n++
 		}
 	}
@@ -323,7 +347,7 @@ func (s *Planets) changeAll(fn func(u *universe) error) error {
 		u.Systems[i].Planets = settle(u.Systems[i].Planets)
 	}
 	if err := saveKept(s.dir, "planets", u); err != nil {
-		return errors.New("Terra Nova couldn't save that. " + err.Error())
+		return errors.New("Solarium couldn't save that. " + err.Error())
 	}
 	for _, pic := range s.u.pictures() {
 		if pic != "" && !u.uses(pic) {
@@ -366,7 +390,7 @@ func with(l []Planet, p Planet) ([]Planet, error) {
 	if count(l, "") >= maxOnRing {
 		best := maxMoons
 		for _, q := range l {
-			if n := count(l, q.ID); q.At == "" && n < best {
+			if n := count(l, q.ID); q.At == "" && q.ID != earth && n < best {
 				best, p.At = n, q.ID
 			}
 		}
@@ -400,7 +424,7 @@ func (s *Planets) send(id, to string) error {
 
 // ---- systems
 
-var errNoIcon = errors.New("Terra Nova doesn't have that planet.")
+var errNoIcon = errors.New("Solarium doesn't have that planet.")
 
 var errNoSystem = errors.New("That system isn't there any more.")
 
@@ -506,7 +530,7 @@ func (a *App) systemsAPI(w http.ResponseWriter, r *http.Request, what string) bo
 	case "system-ring":
 		c := r.URL.Query().Get("color")
 		if c != "" && !slices.Contains(rings, c) {
-			err = errors.New("Terra Nova doesn't know that color.")
+			err = errors.New("Solarium doesn't know that color.")
 			break
 		}
 		err = a.planets.editSystem(id, func(x *System) error { x.Ring = c; return nil })
@@ -536,7 +560,7 @@ func (p Planet) shown() map[string]any {
 	case p.Pic != "" || p.Icon != "":
 		return p.Look.shown()
 	case p.ID == earth:
-		pic = "img/terra-nova.webp"
+		pic = "img/solarium.webp"
 	case kindOf(p.ID) != nil:
 		pic = "img/" + p.ID + ".webp"
 	}
@@ -581,7 +605,7 @@ func (s *Planets) remove(id string) error {
 			return nil, errGone
 		}
 		if id == earth {
-			return nil, errors.New("The Earth is Terra Nova itself, so it stays.")
+			return nil, errors.New("The fire is Solarium itself, so it stays.")
 		}
 		return slices.Delete(l, i, i+1), nil
 	})
@@ -599,7 +623,7 @@ func (s *Planets) place(id, at string) error {
 			return l, nil
 		}
 		if id == earth {
-			return nil, errors.New("The Earth keeps its ring round the sun.")
+			return nil, errors.New("The fire stays round the whole system.")
 		}
 		if at != "" && at != inMiddle {
 			if j := find(l, at); j < 0 || l[j].At != "" || j == i {
@@ -632,7 +656,7 @@ func (s *Planets) step(id string, by int) error {
 			return nil, errGone
 		}
 		for j := i + by; j >= 0 && j < len(l); j += by {
-			if l[j].At == l[i].At {
+			if l[j].At == l[i].At && l[j].ID != earth { // the fire has no place among them
 				l[i], l[j] = l[j], l[i]
 				break
 			}
@@ -669,7 +693,7 @@ func (s *Planets) dress(p *Look, id string, m image.Image) error {
 		return err
 	}
 	if err := swapIn(s.picture(name), b.Bytes()); err != nil {
-		return errors.New("Terra Nova couldn't save the picture. " + err.Error())
+		return errors.New("Solarium couldn't save the picture. " + err.Error())
 	}
 	p.Pic, p.Fill, p.Light = name, l.fill, l.light
 	if p.Ring == "" {
@@ -905,7 +929,7 @@ func (a *App) planetsAPI(w http.ResponseWriter, r *http.Request, what string) bo
 	case "ring":
 		c := q.Get("color")
 		if c != "" && !slices.Contains(rings, c) {
-			err = errors.New("Terra Nova doesn't know that color.")
+			err = errors.New("Solarium doesn't know that color.")
 			break
 		}
 		err = a.planets.edit(id, func(p *Planet) error {
@@ -982,7 +1006,7 @@ func readPicture(r *http.Request) (image.Image, error) {
 	if err != nil {
 		return nil, err
 	}
-	bad := errors.New("Terra Nova can't read that picture.")
+	bad := errors.New("Solarium can't read that picture.")
 	if c, err := png.DecodeConfig(bytes.NewReader(b)); err != nil || c.Width > 1024 || c.Height > 1024 { // the window makes them smaller first
 		return nil, bad
 	}
@@ -1196,10 +1220,7 @@ func (a *App) planetState() (list []map[string]any, left []map[string]string) {
 		k := kindOf(p.ID)
 		switch {
 		case p.ID == earth:
-			m["about"], m["found"] = "Terra Nova's settings", true
-			if a.choices.timer() {
-				m["about"] = "Focus timer, charts of your time, ideas and hansei"
-			}
+			m["about"], m["found"] = "Settings", true
 		case k != nil:
 			at := a.store.get(k.id).Path
 			m["about"], m["path"], m["found"], m["looked"] = k.about, at, isFile(at), true

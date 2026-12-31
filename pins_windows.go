@@ -18,7 +18,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-//go:embed terranova.ico
+//go:embed solarium.ico
 var logo []byte
 
 const taskbarID = "TerraNova.Desktop"
@@ -49,9 +49,9 @@ func iconPlace(exe string) string {
 	return exe
 }
 
-var ownProgram = regexp.MustCompile(`(?i)^(terra ?nova|orrery)( ?\(\d+\)| - copy( \(\d+\))?)?\.exe$`) // Orrery was its first name
+var ownProgram = regexp.MustCompile(`(?i)^(solarium|terra ?nova|orrery)( ?\(\d+\)| - copy( \(\d+\))?)?\.exe$`) // its earlier names; the Terra Nova made later is TerraNovaBoard.exe
 
-// fixPins makes Terra Nova's own shortcuts on the taskbar, in the Start menu and on the desktop open this
+// fixPins makes Solarium's own shortcuts on the taskbar, in the Start menu and on the desktop open this
 // copy and show its logo. One that opens a newer version is left alone.
 func fixPins(exe string) {
 	var dirs []string
@@ -78,7 +78,7 @@ func fixPins(exe string) {
 				if strings.EqualFold(l.path, exe) && strings.EqualFold(l.icon, icon) && l.index == 0 {
 					continue
 				}
-				if name, v := about(l.path); name == "Terra Nova" && newer(v, appVersion) {
+				if name, v := about(l.path); name == "Solarium" && newer(v, appVersion) {
 					continue
 				}
 				if pointLink(f, exe, icon) {

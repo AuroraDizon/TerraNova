@@ -29,7 +29,7 @@
       if (ctx.state === "running") a.play();
       return {stop: () => a.pause(), spot: () => a.currentTime, still: on => on ? a.pause() : a.play()};
     }
-    const b = await decode(r).catch(() => { throw Error("Terra Nova can't play that file. Is it a song?"); });
+    const b = await decode(r).catch(() => { throw Error("Solarium can't play that file. Is it a song?"); });
     return loop(b, out, from);
   }
   async function sound(id, out){

@@ -224,7 +224,7 @@ const detailed = "\xEF\xBB\xBF" + `"Description","Duration","Member","Email","Pr
 func TestTogglDetailed(t *testing.T) {
 	now, dir := noon(), t.TempDir()
 	c := at(t, dir, &now)
-	c.log.Entries = []Entry{{Start: 1583740800, Secs: 100}} // Terra Nova's own
+	c.log.Entries = []Entry{{Start: 1583740800, Secs: 100}} // Solarium's own
 	got, err := c.bringIn("detailed.csv", []byte(detailed))
 	if err != nil || got.New != 2 || got.Twins != 1 || got.Secs != 5100 || got.From != "2020-03-09" || got.To != "2020-03-10" {
 		t.Fatalf("%+v %v", got, err)
@@ -356,7 +356,7 @@ func TestPages(t *testing.T) {
 			t.Errorf("web/%s.html needs the title %q: it's how its window is found", file, title)
 		}
 	}
-	if pageOf(edgeClass, "Timer · Terra Nova - Microsoft Edge") != "" {
+	if pageOf(edgeClass, "Timer · Solarium - Microsoft Edge") != "" {
 		t.Error("took a browser tab for a window")
 	}
 }

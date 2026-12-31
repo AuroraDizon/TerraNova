@@ -71,7 +71,7 @@ class Hourglass {
     }
     if (this.top < 1) {
       crest = new Path2D(); let edge = .5;
-      for (let r = 0; r <= .5; r += .01) if (c - Hourglass.slope(r) < -1 || r > Hourglass.wide(c - Hourglass.slope(r))) { edge = r; break; }
+      for (let r = 0; r <= .5; r += .01) if (c - Hourglass.slope(r) < -1 || r > Hourglass.wide(c - Hourglass.slope(r))) { edge = Math.max(r, .01); break; } // never 0, or the next line would go on for ever
       for (let r = -edge; r <= edge + .001; r += edge / 40) crest[r === -edge ? "moveTo" : "lineTo"](X(r), Y(c - Hourglass.slope(Math.abs(r))));
       const p = new Path2D(crest), low = c - Hourglass.slope(edge); p.lineTo(X(.5), Y(low)); p.lineTo(X(.5), Y(-1.05)); p.lineTo(X(-.5), Y(-1.05)); p.lineTo(X(-.5), Y(low)); p.closePath();
       this.fill(g, p);

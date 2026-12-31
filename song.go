@@ -122,7 +122,7 @@ func (a *App) songAPI(w http.ResponseWriter, q url.Values) {
 			return
 		}
 		if songs[strings.ToLower(filepath.Ext(p))] == "" || !isFile(p) {
-			fail(w, 400, "Terra Nova can't play that kind of file. MP3, M4A, FLAC, WAV and OGG work.")
+			fail(w, 400, "Solarium can't play that kind of file. MP3, M4A, FLAC, WAV and OGG work.")
 			return
 		}
 	}
@@ -166,7 +166,7 @@ func (a *App) songAPI(w http.ResponseWriter, q url.Values) {
 	s.mu.Unlock()
 	a.changed()
 	if err != nil {
-		fail(w, 500, "Terra Nova couldn't save that. "+err.Error())
+		fail(w, 500, "Solarium couldn't save that. "+err.Error())
 		return
 	}
 	reply(w, 200, map[string]any{})

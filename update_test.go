@@ -20,9 +20,9 @@ import (
 func TestUpdate(t *testing.T) {
 	pub, priv, _ := ed25519.GenerateKey(nil)
 	key := base64.StdEncoding.EncodeToString(pub)
-	exe := []byte("a new Terra Nova")
+	exe := []byte("a new Solarium")
 	sum := sha256.Sum256(exe)
-	list, _ := json.Marshal(map[string]any{"app": "terranova", "version": "99.0.0", "files": map[string]string{updateAsset: hex.EncodeToString(sum[:])}})
+	list, _ := json.Marshal(map[string]any{"app": "solarium", "version": "99.0.0", "files": map[string]string{updateAsset: hex.EncodeToString(sum[:])}})
 	sig := base64.StdEncoding.EncodeToString(ed25519.Sign(priv, list))
 	var s *httptest.Server
 	s = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -64,13 +64,29 @@ func TestUpdate(t *testing.T) {
 	}
 }
 
+// The old address may one day hold another app called Terra Nova. That's never offered as a Solarium.
+func TestOtherApp(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.URL.Path, "/AuroraDizon/TerraNova/") {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"tag_name":"v99.0.0","html_url":"x","assets":[{"name":"TerraNova.exe","browser_download_url":"x"},{"name":"TerraNova-update.json","browser_download_url":"x"}]}`)
+	}))
+	defer s.Close()
+	a := newApp(t.TempDir(), "")
+	if err := a.lookForUpdate(s.URL); err != nil || a.update != nil {
+		t.Fatal(err, a.update)
+	}
+}
+
 func TestSwap(t *testing.T) {
 	sh, err := exec.LookPath("sh")
 	if err != nil {
 		t.Skip("needs sh")
 	}
 	d := t.TempDir()
-	exe, ok := filepath.Join(d, "TerraNova.exe"), filepath.Join(d, "ok")
+	exe, ok := filepath.Join(d, "Solarium.exe"), filepath.Join(d, "ok")
 	script := func(p, s string) { os.WriteFile(p, []byte("#!"+sh+"\n"+s+"\n"), 0o755) }
 	script(exe, "old")
 	script(exe+".new", "echo hi > "+ok+"; sleep 1")

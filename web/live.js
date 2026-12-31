@@ -1,4 +1,4 @@
-/* One line to Terra Nova for all its windows together: a browser only allows six at a time. */
+/* One line to Solarium for all its windows together: a browser only allows six at a time. */
 const ports = new Set();
 let last;
 new EventSource("/api/live").onmessage = e => { last = e.data; for (const p of ports) p.postMessage(last); };
