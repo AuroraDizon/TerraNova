@@ -6,7 +6,7 @@
 app in the middle as the sun, let the others travel round it, and click one to open it. If it's already
 open, its window comes to the front.
 
-Terra Nova is the Earth in the [Solless system of apps](https://auroradizon.github.io), next to
+Terra Nova is the Earth in the [Nox Requiem system of apps](https://nox-requiem.github.io), next to
 [Sol Light](https://github.com/AuroraDizon/SolLight), the sun, and [Luna](https://github.com/AuroraDizon/Luna), its moon.
 
 > **Public beta.** Terra Nova works, but it's new. Expect rough edges, and please
@@ -49,7 +49,7 @@ Go. All the source code is here if you'd like to check it or [build it yourself]
 the timer, and a right-click opens its settings. It has background sounds, projects, charts, a box for
 ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
-**The Solless apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Planet X) are found by themselves when they're on
+**The Nox Requiem apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus and Planet X) are found by themselves when they're on
 your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
 asteroid belt of its own.
 
@@ -77,6 +77,6 @@ There's more in [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT, by Solless. See [LICENSE](LICENSE). Some things in Terra Nova keep their own licenses, all listed in
+MIT, by Nox Requiem. See [LICENSE](LICENSE). Some things in Terra Nova keep their own licenses, all listed in
 [web/licenses.txt](web/licenses.txt): the maps on the [planets](web/img/planets/CREDITS.txt), some of the
 [sounds](web/sounds/CREDITS.txt), and the fonts.
