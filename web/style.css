@@ -51,6 +51,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 [data-id=europa]:not([data-metal]){--glow:#8a7cf060}
 [data-id=jupitoria]:not([data-metal]){--glow:#e0a87050}
 [data-id=plutonia]:not([data-metal]){--glow:#d98a6a50}
+[data-id=neptune]:not([data-metal]){--glow:#4a8cf060}
+[data-id=tempest]:not([data-metal]){--glow:#d8b06a50}
 [data-id=mars]:not([data-metal]){--glow:#d8683c50}
 [data-id=venus]:not([data-metal]){--glow:#a66cf050}
 [data-id=terra-nova]:not([data-metal]){--glow:#5a8cff60}
@@ -209,4 +211,4 @@ dialog .switch input:not([type=file]):checked{background:#8450dc;border-color:#c
 .own{display:flex;flex-wrap:wrap;gap:8px 22px;margin:8px 0 16px}.own label{display:flex;align-items:center;gap:10px;cursor:pointer}
 dialog .own input[type=color]{flex:none;width:46px;height:34px;min-height:0;padding:3px;border-radius:10px}
 .glow{display:grid;gap:4px}.glow input{width:100%}
-#topup{opacity:.85!important;position:fixed;right:14px;top:14px;z-index:6}#topup.news{color:#ffc46b}
+#topup{opacity:.85!important;position:fixed;right:14px;top:14px;z-index:6}#topup.news{color:#ffc46b}@media(max-width:760px){#topup{top:52px;right:10px}}

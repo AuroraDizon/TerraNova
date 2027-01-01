@@ -174,7 +174,8 @@ func firstFour() []Planet {
 // Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
 // Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt,
 // and Venus just inside the Earth's ring. Terra Nova, the board, takes the place of the Earth, which no longer shows as
-// a planet since 1.15.0, and with it what went round it: Luna.
+// a planet since 1.15.0, and with it what went round it: Luna. Neptunia goes just inside Plutonia, or else Planet X, and
+// Tempest round it. Planets with their ids that a pack made before they were ours become ours, with our names and logos.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
 	if slices.Contains(s.everything().Packs, mark) {
@@ -197,10 +198,17 @@ func (s *Planets) joins(id, exe string) error {
 		u.Packs = append(slices.Clone(u.Packs), mark)
 		best, most, there := 0, 0, false
 		for i, x := range u.Systems {
+			if j := find(x.Planets, id); j >= 0 && x.Planets[j].App != "" {
+				old := x.Planets[j]
+				x.Planets[j] = Planet{ID: id, At: old.At}
+				if !strings.EqualFold(old.Name, kindOf(id).name) && !strings.EqualFold(old.Name, formerly[id]) {
+					x.Planets[j].Name = old.Name
+				}
+			}
 			if j := slices.IndexFunc(x.Planets, func(p Planet) bool { return p.Path != "" && strings.EqualFold(p.Path, exe) }); j >= 0 && find(x.Planets, id) < 0 {
 				old := x.Planets[j]
 				x.Planets[j] = Planet{ID: id, At: old.At}
-				if !strings.EqualFold(old.Name, kindOf(id).name) {
+				if !strings.EqualFold(old.Name, kindOf(id).name) && !strings.EqualFold(old.Name, formerly[id]) {
 					x.Planets[j].Name = old.Name
 				}
 				if old.Own || old.Icon != "" {
@@ -245,6 +253,15 @@ func (s *Planets) joins(id, exe string) error {
 					l = slices.Insert(l[:n:n], e, l[n])
 				} else if x := find(l, "planet-x"); id == "plutonia" && l[n].At == "" && x >= 0 && l[x].At == "" {
 					l = slices.Insert(l[:n:n], x, l[n])
+				} else if id == "neptune" && l[n].At == "" {
+					for _, far := range []string{"plutonia", "planet-x"} {
+						if x := find(l, far); x >= 0 && l[x].At == "" {
+							l = slices.Insert(l[:n:n], x, l[n])
+							break
+						}
+					}
+				} else if x := find(l, "neptune"); id == "tempest" && x >= 0 && l[x].At == "" && count(l, "neptune") < maxMoons {
+					l[n].At = "neptune"
 				}
 				u.Systems[best].Planets = l
 			}

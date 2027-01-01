@@ -525,6 +525,53 @@ func TestPlutoniaJoins(t *testing.T) {
 	}
 }
 
+// Neptunia goes just inside Plutonia and Tempest round it; those that a pack made before become ours and keep their places.
+func TestNeptuniaJoins(t *testing.T) {
+	for mine, want := range map[string]string{
+		`{"id":"mercury"},{"id":"earth"},{"id":"plutonia"},{"id":"planet-x"}`:                                  "mercury@ earth@ neptune@ plutonia@ planet-x@ tempest@neptune ",
+		`{"id":"mercury"},{"id":"earth"},{"id":"planet-x"}`:                                                    "mercury@ earth@ neptune@ planet-x@ tempest@neptune ",
+		`{"id":"mercury"},{"id":"earth"}`:                                                                      "mercury@ earth@ neptune@ tempest@neptune ",
+		`{"id":"earth"},{"id":"q","name":"Neptune","path":"X:/P/Neptune.exe"},{"id":"m","path":"/m","at":"q"}`: "earth@ neptune@ m@neptune tempest@neptune ",
+		`{"id":"earth"},{"id":"neptune","name":"Neptunia","path":"https://example.com","app":"Neptune","pic":"n.png","fill":true,"own":true},{"id":"tempest","name":"Pen","at":"neptune","app":"Tempest","pic":"t.png","own":true},{"id":"mercury"}`: "earth@ neptune@ Pen:tempest@neptune mercury@ ",
+	} {
+		d := t.TempDir()
+		os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[`+mine+`]}],"now":"m"}`), 0o600)
+		s := openPlanets(d)
+		if err := s.joins("neptune", "X:/P/Neptune.exe"); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.joins("tempest", "X:/P/Tempest.exe"); err != nil {
+			t.Fatal(err)
+		}
+		got := ""
+		for _, p := range openPlanets(d).all() {
+			if p.Name != "" {
+				got += p.Name + ":"
+			}
+			got += p.ID + "@" + p.At + " "
+			if kindOf(p.ID) != nil && (p.App != "" || p.Path != "" || p.Pic != "") {
+				t.Error("still from the pack:", p)
+			}
+		}
+		if got != want {
+			t.Errorf("got  %s\nwant %s", got, want)
+		}
+		s.remove("tempest")
+		if s.joins("tempest", "X:/P/Tempest.exe"); find(s.all(), "tempest") >= 0 {
+			t.Error("it came back")
+		}
+	}
+}
+
+// Every app that had another name is found by both.
+func TestNamesBefore(t *testing.T) {
+	for id, name := range formerly {
+		if k := kindOf(id); k == nil || k.name == name || !k.window(edgeClass, name) || !k.window(edgeClass, k.name) {
+			t.Error(id, name)
+		}
+	}
+}
+
 // Mars goes just outside the Earth, inside the belt of Pallas, whichever of the two comes first.
 func TestMarsJoins(t *testing.T) {
 	for _, order := range [][]string{{"pallas", "mars"}, {"mars", "pallas"}} {

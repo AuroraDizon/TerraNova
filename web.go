@@ -282,7 +282,7 @@ func (a *App) look() {
 			a.store.set(k.id, place{Path: p})
 		}
 	}
-	for _, id := range []string{"europa", "pallas", "jupitoria", "plutonia", "mars", "venus", "terra-nova"} { // new in 1.8.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0 and 1.15.0
+	for _, id := range []string{"europa", "pallas", "jupitoria", "plutonia", "mars", "venus", "terra-nova", "neptune", "tempest"} { // new in 1.8.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.15.0 and 1.16.0
 		if exe := a.store.get(id).Path; isFile(exe) {
 			a.planets.joins(id, exe)
 		}
