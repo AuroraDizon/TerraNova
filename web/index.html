@@ -5,17 +5,14 @@
 <title>Solarium</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#04050b">
-<link rel="icon" href="icon-256.png?1.16.2">
+<link rel="icon" href="icon-256.png?1.17.0">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="focus.css">
 </head>
-<body data-page="main" data-view="planets">
+<body data-page="main">
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <main id="system" aria-label="Your apps">
 </main>
-
-<section id="focus" aria-label="Focus timer"></section>
 
 <nav id="systems" aria-label="Your solar systems"></nav>
 <aside id="welcome" class="note" hidden><p><b>Welcome to Solarium.</b> These planets are placeholders. Click one to choose the app or website it opens, and right-click it to change its picture and the text under it. The gear in the corner has the settings.</p><div><button id="welcome-blank" type="button">Start with an empty sky</button><button id="welcome-done" class="bright" type="button">Got it</button></div></aside>
@@ -37,7 +34,7 @@
     <button id="add-open" class="bright wide" type="button">Add an app</button>
     <ul id="mine"></ul>
     <div id="its-fire"><i></i><b>Solar Auroras</b><span>Their colors, and how strongly they glow</span><button id="fire-open" type="button">Change</button></div>
-    <div class="about"><span id="version"></span><label><input id="focus-on" type="checkbox"> Focus timer</label><label id="linger-row"><input id="linger" type="checkbox"> Let it run when Solarium is closed</label><button id="focus-open" type="button">Open the timer</button><label><input id="looks" type="checkbox"> Look for new versions</label><button id="look-newer" type="button">Look now</button><button id="licenses" type="button">Credits</button></div>
+    <div class="about"><span id="version"></span><label><input id="looks" type="checkbox"> Look for new versions</label><button id="look-newer" type="button">Look now</button><button id="licenses" type="button">Credits</button></div>
     <div class="row"><button id="look" type="button">Look again</button><button id="places-close" class="bright" type="button">Done</button></div>
   </section>
   <section data-part="add" hidden>
@@ -82,9 +79,6 @@
 <script src="top.js"></script>
 <script src="common.js"></script>
 <script src="sky.js"></script>
-<script src="song.js"></script>
-<script src="hourglass.js"></script>
-<script src="focus.js"></script>
 <script src="belt.js"></script>
 <script src="fire.js"></script>
 <script src="app.js"></script>

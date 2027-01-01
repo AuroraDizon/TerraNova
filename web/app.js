@@ -158,7 +158,7 @@ const system = (() => {
   }
   function move(t){
     // hold still while someone is aiming at a planet
-    if (now && last && document.body.dataset.view === "planets" && !$(".planet:is(:hover,:focus-visible)", root)) { turn += Math.min(100, t - last) * .00006; place(); }
+    if (now && last && !$(".planet:is(:hover,:focus-visible)", root)) { turn += Math.min(100, t - last) * .00006; place(); }
     last = t; requestAnimationFrame(move);
   }
   addEventListener("resize", () => measure(true));
@@ -209,16 +209,6 @@ const system = (() => {
 })();
 const bare = make("button", {type: "button", className: "body sun", onclick: () => openAt(() => part("add"))},
   make("span", {className: "pic"}, make("img", {src: "img/sun.webp", alt: ""})), make("b", {textContent: "The sun"}), make("span", {className: "tip", textContent: "It doesn't open anything yet. Click to add an app."}));
-
-/* Behind the fire is the timer, when it's turned on in Solarium's settings. */
-function view(name){
-  document.body.dataset.view = name;
-  $("#system").inert = name !== "planets"; $("#focus").inert = name !== "focus";
-}
-view("planets");
-function focusOn(){ view("focus"); $("#play").focus({focusVisible: false}); }
-$("#back").onclick = () => view("planets");
-addEventListener("keydown", e => { if (e.key === "Escape" && document.body.dataset.view === "focus" && !$("[popover]:popover-open")) view("planets"); });
 
 const planet = id => state.planets.find(p => p.id === id);
 async function start(id){
@@ -510,9 +500,6 @@ const picked = () => ({main: $("#fire-main").value, second: $("#fire-second").va
 for (const id of ["main", "second", "accent"]) $("#fire-" + id).oninput = () => setFire(picked());
 $("#fire-strength").oninput = e => setFire({...(chosen || state.fire), strength: +e.target.value});
 $("#fire-open").onclick = () => { part("fire"); showFire(); };
-$("#linger").onchange = e => tell("timer-linger?on=" + +e.target.checked);
-$("#focus-on").onchange = e => tell("use-timer?on=" + +e.target.checked);
-$("#focus-open").onclick = () => { places.close(); focusOn(); };
 $("#looks").onchange = e => tell("update-checks?on=" + +e.target.checked);
 $("#look-newer").onclick = async () => { say("Looking…", 0); try { say((await ask("update-look")).found ? "There's a new version." : "You have the newest version."); } catch (e) { say(e.message, 9000); } };
 $("#licenses").onclick = () => window.open("/licenses.txt", "terranova-licenses", "popup,width=760,height=760");
@@ -520,7 +507,7 @@ const topup = TopUpdate({app: "Solarium", button: $("#topup"), text: "It's fetch
 function showNews(){
   topup.is(state.update?.version); topup.busy(state.update?.stage === "getting" ? `Getting it… ${state.update.percent}%` : "");
   $("#welcome").hidden = !state.welcome;
-  $("#version").textContent = "Solarium " + state.version; $("#looks").checked = state.looks; $("#focus-on").checked = state.timerOn; $("#focus-open").hidden = $("#linger-row").hidden = !state.timerOn; $("#linger").checked = state.linger;
+  $("#version").textContent = "Solarium " + state.version; $("#looks").checked = state.looks;
   const u = state.update, box = $("#newer"), [wait, go] = box.querySelectorAll("button"), busy = u?.stage === "getting";
   box.hidden = !u || !u.stage && !u.error; // that there is one is said by the button at the top (top.js); this is for how it goes
   if (!u) return;
@@ -529,4 +516,4 @@ function showNews(){
   go.onclick = () => tell(u.easy ? "update" : "update-page"); wait.onclick = () => { later = u.version; box.hidden = true; };
 }
 
-watch(() => { if (!state.timerOn && document.body.dataset.view === "focus") view("planets"); showNews(); system.show(state.planets); showSystems(); showList(); if (editing) showEdit(); if (changing) showSystem(); });
+watch(() => { showNews(); system.show(state.planets); showSystems(); showList(); if (editing) showEdit(); if (changing) showSystem(); });

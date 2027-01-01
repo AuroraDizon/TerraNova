@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const appVersion = "1.16.2"
+const appVersion = "1.17.0"
 
 const firstPort = 47921
 
@@ -84,7 +84,6 @@ func main() {
 	go web.Serve(ln)
 	go a.watchUpdates()
 	go a.look()
-	go a.clock.run()
 	url := a.ticket("")
 	if *noWindow {
 		fmt.Println(url)
@@ -108,10 +107,6 @@ func main() {
 		}
 	}
 	if next == "" {
-		a.mu.Lock()
-		left := a.seen
-		a.mu.Unlock()
-		a.clock.halt(left)
 		os.Remove(sesFile)
 		return
 	}

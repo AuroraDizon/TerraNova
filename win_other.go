@@ -67,7 +67,5 @@ func raise(uintptr)                                {}
 func oursInFront() bool                            { return false }
 func watchWindows(*Frames)                         {}
 func prepare()                                     {}
-func flash(uintptr)                                {}
-func play(wav []byte)                              { fmt.Println("chime") }
 func refreshIcons()                                {}
 func showError(s string)                           { fmt.Fprintln(os.Stderr, s) }

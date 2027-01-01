@@ -46,8 +46,7 @@ func withServer(name string) func(class, title string) bool {
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Solarium's own windows, by page. Their titles are how it finds them again.
-var pages = map[string]string{"main": "Solarium", "timer": "Timer · Solarium", "charts": "Charts · Solarium",
-	"ideas": "Ideas · Solarium", "hansei": "Hansei · Solarium"}
+var pages = map[string]string{"main": "Solarium"}
 
 // pageOf says which of Solarium's windows this is, or "".
 func pageOf(class, title string) string {

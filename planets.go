@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	earth      = "earth" // Solarium itself: its settings, or the timer when that's on. It always stays
+	earth      = "earth" // Solarium itself: its settings. It always stays
 	inMiddle   = "sun"
 	maxOnRing  = 10 // planets round the sun; more go round another planet
 	maxMoons   = 3

@@ -45,9 +45,7 @@ var (
 	pMonitorAt      = user32.NewProc("MonitorFromRect")
 	pMonitorOf      = user32.NewProc("MonitorFromWindow")
 	pMonitorInfo    = user32.NewProc("GetMonitorInfoW")
-	pFlash          = user32.NewProc("FlashWindowEx")
 	pDpiAware       = user32.NewProc("SetProcessDpiAwarenessContext")
-	pPlaySound      = windows.NewLazySystemDLL("winmm.dll").NewProc("PlaySoundW")
 	pPropertyStore  = shell32.NewProc("SHGetPropertyStoreForWindow")
 	pGetOpenFile    = comdlg32.NewProc("GetOpenFileNameW")
 	pCoInitializeEx = windows.NewLazySystemDLL("ole32.dll").NewProc("CoInitializeEx")
@@ -497,19 +495,4 @@ func hold(h uintptr, fr *Frames) {
 		fr.moved(id, now)
 	}
 	x.last = now
-}
-
-// flash asks for attention on the taskbar, without taking the keyboard from what's being typed in.
-func flash(h uintptr) {
-	info := struct {
-		size           uint32
-		hwnd           uintptr
-		flags, n, wait uint32
-	}{hwnd: h, flags: 3 | 12, n: 5} // caption and taskbar, until it's looked at
-	info.size = uint32(unsafe.Sizeof(info))
-	pFlash.Call(uintptr(unsafe.Pointer(&info)))
-}
-
-func play(wav []byte) {
-	pPlaySound.Call(uintptr(unsafe.Pointer(&wav[0])), 0, 0x4|0x1|0x2) // from memory (which must stay), meanwhile, no beep instead
 }

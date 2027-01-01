@@ -166,18 +166,16 @@ type Choices struct {
 	mu       sync.Mutex
 	dir      string
 	NoChecks bool `json:"noChecks"` // don't look for new versions
-	Timer    bool `json:"timer"`    // the focus timer is behind the Earth; off until someone wants it
 	Fire     Fire `json:"fire"`
-	Linger   bool `json:"linger"` // a running timer goes on when the windows are closed; otherwise everything stops
 }
 
 func openChoices(dir string) *Choices {
 	c := &Choices{dir: dir}
 	l := load[struct {
-		NoChecks, Timer, Linger bool
-		Fire                    *Fire
+		NoChecks bool
+		Fire     *Fire
 	}](dir, "settings")
-	c.NoChecks, c.Timer, c.Linger, c.Fire = l.NoChecks, l.Timer, l.Linger, Fire{Strength: usualFire}
+	c.NoChecks, c.Fire = l.NoChecks, Fire{Strength: usualFire}
 	if l.Fire != nil {
 		c.Fire = l.Fire.good()
 	}
@@ -192,47 +190,11 @@ func (c *Choices) setLooks(on bool) error {
 	return save(c.dir, "settings", c)
 }
 
-func (c *Choices) linger() bool { c.mu.Lock(); defer c.mu.Unlock(); return c.Linger }
-func (c *Choices) setLinger(on bool) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.Linger = on
-	return save(c.dir, "settings", c)
-}
-
-func (c *Choices) timer() bool { c.mu.Lock(); defer c.mu.Unlock(); return c.Timer }
-func (c *Choices) setTimer(on bool) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.Timer = on
-	return save(c.dir, "settings", c)
-}
-
-// useTimer turns the focus timer on or off. Off, nothing of it goes on unseen: the sand stands still,
-// the sounds stop, and what was worked is kept.
-func (a *App) useTimer(on bool) error {
-	if err := a.choices.setTimer(on); err != nil {
-		return err
-	}
-	if !on {
-		a.clock.do("pause", 0)
-		a.song.mu.Lock()
-		a.song.playing = false
-		a.song.mu.Unlock()
-	}
-	a.changed()
-	return nil
-}
-
 func (a *App) updateAPI(w http.ResponseWriter, r *http.Request, what string) bool {
 	var err error
 	out := map[string]any{}
 	switch what {
 	case "update":
-		if a.clock.running() {
-			err = errors.New("The timer is running. Update when it's done, or pause it.")
-			break
-		}
 		err = a.startUpdate()
 	case "update-look":
 		if err = a.lookForUpdate(releasesAPI); err == nil {
@@ -251,11 +213,6 @@ func (a *App) updateAPI(w http.ResponseWriter, r *http.Request, what string) boo
 		}
 		err = a.choices.setFire(Fire{q.Get("main"), q.Get("second"), q.Get("accent"), n})
 		a.changed()
-	case "timer-linger":
-		err = a.choices.setLinger(r.URL.Query().Get("on") == "1")
-		a.changed()
-	case "use-timer":
-		err = a.useTimer(r.URL.Query().Get("on") == "1")
 	case "update-page":
 		a.mu.Lock()
 		u := a.update

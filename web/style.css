@@ -15,7 +15,6 @@ button:disabled{cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
 
 #system{position:fixed;inset:0;overflow:hidden;transition:opacity .4s,scale .6s,visibility .4s}
-[data-view=focus] #system{opacity:0;visibility:hidden;scale:1.25}
 .orbit{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1px solid #c9d0e045;border-radius:50%}
 #belt{position:absolute;inset:0;pointer-events:none}
 .body{position:absolute;left:50%;top:50%;padding:0;border:0;background:none}
@@ -100,11 +99,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #newer{bottom:auto;top:14px;width:max-content;max-width:calc(100% - 28px);display:flex;align-items:center;gap:18px;padding:10px 14px 10px 20px}
 #newer p{margin:0}
 #welcome{left:auto;right:14px;bottom:58px;translate:none;width:min(330px,100% - 28px);font-size:18px}
-[data-view=focus] .note{display:none}
 @media(max-width:760px){#welcome{right:14px;bottom:14px}}
 /* flipping between solar systems */
 #systems{position:fixed;left:12px;bottom:12px;z-index:15;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:6px;max-width:min(420px,42vw)}
-[data-view=focus] #systems{display:none}
 #systems button{display:flex;align-items:center;gap:9px;height:38px;padding:3px;border:1px solid transparent;border-radius:19px;background:none;opacity:.7;transition:opacity .2s,border-color .2s}
 #systems .pic{--s:30px;flex:none}
 #systems button:hover,#systems button:focus-visible{opacity:1}
@@ -121,7 +118,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #say{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:20;margin:0;max-width:min(560px,100% - 32px);padding:10px 22px;border:1px solid #c9d0e060;border-radius:24px;background:#0a0c18f2;text-align:center;transition:opacity .25s;pointer-events:none}
 #say:empty{opacity:0;visibility:hidden}
 #corner{position:fixed;right:10px;bottom:10px;z-index:15;display:flex}
-[data-view=focus] #corner{display:none}
 .tiny{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;color:#aab0c0;opacity:.75;transition:opacity .2s,filter .2s}
 .tiny>svg{width:17px;height:17px}
 .tiny:hover,.tiny:focus-visible{opacity:1;filter:drop-shadow(0 0 5px #dfe6ff90)}
@@ -218,3 +214,4 @@ dialog .switch input:not([type=file]):checked{background:#8450dc;border-color:#c
 dialog .own input[type=color]{flex:none;width:46px;height:34px;min-height:0;padding:3px;border-radius:10px}
 .glow{display:grid;gap:4px}.glow input{width:100%}
 #topup{opacity:.85!important;position:fixed;right:14px;top:14px;z-index:6}#topup.news{color:#ffc46b}@media(max-width:760px){#topup{top:52px;right:10px}}
+input{accent-color:#9a6bea}

@@ -8,11 +8,10 @@ Needs Go 1.27.5 or newer. The pages in `web/` are built into the program.
 - `pack.go` ready-made planets: a folder "Planets to add" beside the program (planets.json and pngs), added once; a planet can wait for an app by name and open a page until that app is found
 - `apps.go` our own eleven apps and finding them; what's found is kept in `%AppData%\TerraNova\terranova.json`
 - `update.go` looking for a new version on GitHub, checking its signature and putting it in place; `tools/signrelease` signs one (the private key is never in this folder)
-- `timer.go` the timer, which goes on when windows are closed; `timelog.go` the time worked; `toggl.go` reading Toggl's files (Detailed and Summary CSV, JSON)
-- `focus.go` what the timer's windows ask for, and where windows are; `song.go` the song and sounds; `writing.go` ideas and hansei; `files.go` saving, with a copy a day in `backup`; `chime.go` the bell
+- `windows.go` where the window was, and whether it stays on top; `files.go` saving, and the newest good copy of a damaged file
 - `pins_windows.go` keeps the taskbar button, and other shortcuts to Solarium, on the newest copy and its logo
 - `win_windows.go` everything asked of Windows; `win_other.go` stand-ins so it also builds elsewhere for testing
-- `web/` the windows: `index.html` (main), `timer.html`, `charts.html`, `ideas.html`, `hansei.html`. They share one line to the program (`live.js`), and one of them plays the sounds (`song.js`). `hourglass.js` draws the sand between the two pictures that `tools/hourglass.py` makes (Blender's `bpy`); `tools/sounds.py` makes `web/sounds/` (see its CREDITS.txt). `app.js`, `sky.js` (the stars) and the planets, copied from the website
+- `web/` the window: `index.html`, with one line to the program (`live.js`), `app.js`, `sky.js` (the stars) and the planets, copied from the website
 
 `app.js` works out the orbits: it tries many arrangements and takes the one where no planet or name touches another during a turn. `tools/ring.py` (Blender's `bpy`) and `tools/rings.py` make the metal rings and the plain sun. The asteroid belt lies along the orbit of Pallas: `belt.js` draws it, and `tools/rocks.py` makes its rocks and the picture of Pallas from Pallas's own source. `tools/pluto.py` makes the picture of Plutonia, with its heart, from Plutonia's own. `tools/planets.py` draws the sets of planets in `web/img/planets/` (see its CREDITS.txt); `tools/licenses.sh` gathers all licenses in `web/licenses.txt`, which "Credits" shows. The logo is drawn by `tools/logo.py`, its smoke by a small fluid simulation; with `ring` it makes `web/img/solarium-fire.webp`, the fire round the whole system. That fire is Solarium itself (the planet with id `earth`, which has no orbit in the window).
 
@@ -27,10 +26,12 @@ The window is Microsoft Edge (or Chrome) in app mode, with its own profile in `%
 
 The logos in `web/img/`, `web/icon-256.png` and `solarium.ico` come from each app's own logo files.
 
+Until 1.16.2 Solarium had a focus timer. It lives in Terra Nova now. What was worked and written with it stays in the settings folder (`time.json`, `writing.json`), untouched.
+
 Build:
 
     python3 tools/icofix.py solarium.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py solarium.ico 1.16.2            # only after changing the icon or version
+    python3 tools/winres.py solarium.ico 1.17.0            # only after changing the icon or version
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o Solarium.exe .
 
 The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:
@@ -44,4 +45,4 @@ Solarium is MIT licensed, so you're welcome to fork it, change it and share your
 
 1. `go run ./tools/signrelease -newkey update.key` makes a key and prints its public half. Keep `update.key` private and backed up.
 2. Put your repository and the public half at the top of `update.go`.
-3. For each release, run `go run ./tools/signrelease -key update.key -version 1.16.2 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.
+3. For each release, run `go run ./tools/signrelease -key update.key -version 1.17.0 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.

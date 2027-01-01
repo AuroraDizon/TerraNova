@@ -22,10 +22,8 @@ Solarium is the fire round the whole [Nox Requiem system of apps](https://nox-re
 | **Solar Auroras:** pick the colors of the fire, | or mix a main, secondary and accent color of your own. |
 | ![A second solar system with a blue star and made-up games](docs/screenshots/games.jpg) | ![A choice of planets](docs/screenshots/planets.jpg) |
 | **More than one sky.** Make one for work and one for games, and flip between them. | **33 planets, moons and stars,** or your own pictures, in rings of polished metal. |
-| ![An hourglass with purple sand](docs/screenshots/timer.jpg) | ![Charts of the time worked](docs/screenshots/charts.jpg) |
-| **A focus timer,** if you want one. It's off until you turn it on. | **Charts** of the time you worked. |
 
-<sub>The games and projects in these pictures are made up.</sub>
+<sub>The games in these pictures are made up.</sub>
 
 ## Download
 
@@ -49,10 +47,6 @@ Go. All the source code is here if you'd like to check it or [build it yourself]
 
 **Solar Auroras:** the cloudy fire round the system comes in fourteen colorings, or choose your own main, secondary and
 accent color. They're in the gear.
-
-**The focus timer:** click the gear and turn on **Focus timer**. **Open the timer** is
-then beside it. It has background sounds, projects, charts, a box for
-ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
 **The Nox Requiem apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Neptuna, Tempest, Plutonia Archive, Mars, Venus, Terra Nova and Planet X) are found by themselves when they're on
 your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
@@ -84,5 +78,5 @@ There's more in [SECURITY.md](SECURITY.md).
 ## License
 
 MIT, by Nox Requiem. See [LICENSE](LICENSE). Some things in Solarium keep their own licenses, all listed in
-[web/licenses.txt](web/licenses.txt): the maps on the [planets](web/img/planets/CREDITS.txt), some of the
-[sounds](web/sounds/CREDITS.txt), and the fonts.
+[web/licenses.txt](web/licenses.txt): the maps on the [planets](web/img/planets/CREDITS.txt) and the
+fonts.

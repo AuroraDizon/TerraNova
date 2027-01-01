@@ -26,10 +26,7 @@ type App struct {
 	store   *Store
 	planets *Planets
 	choices *Choices
-	clock   *Clock
-	writing *Writing
 	frames  *Frames
-	song    *Song
 	profile string // the browser's, for the windows
 	port    int
 	token   string
@@ -54,9 +51,8 @@ type ticket struct {
 }
 
 func newApp(dir, profile string) *App {
-	a := &App{store: openStore(dir), planets: openPlanets(dir), choices: openChoices(dir), swap: make(chan string, 1), clock: openClock(dir), writing: openWriting(dir), frames: openFrames(dir), song: openSong(dir), profile: profile,
+	a := &App{store: openStore(dir), planets: openPlanets(dir), choices: openChoices(dir), swap: make(chan string, 1), frames: openFrames(dir), profile: profile,
 		token: newID(24), looking: true, tickets: map[string]ticket{}, windows: map[chan struct{}]bool{}, seen: time.Now().Add(time.Minute)}
-	a.clock.tell, a.clock.ring = a.timerChanged, a.rang
 	return a
 }
 
@@ -66,12 +62,8 @@ func newID(n int) string {
 	return hex.EncodeToString(b)
 }
 
-// idle says the windows have been closed for a little while, so Solarium stops: nothing of it stays behind unseen,
-// unless a timer runs and was meant to go on.
+// idle says the windows have been closed for a little while, so Solarium stops: nothing of it stays behind unseen.
 func (a *App) idle() bool {
-	if a.clock.running() && a.choices.linger() {
-		return false
-	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return len(a.windows) == 0 && a.busy == 0 && time.Since(a.seen) > 5*time.Second
@@ -110,7 +102,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		a.mu.Lock()
-		open := len(a.windows) > 0 && findWindow(isPage("main")) != 0 // it may be only the timer that's open
+		open := len(a.windows) > 0 && findWindow(isPage("main")) != 0
 		if !open {
 			a.seen = time.Now().Add(20 * time.Second) // wait for the new window
 		}
@@ -156,7 +148,7 @@ func static(w http.ResponseWriter, r *http.Request) {
 	}
 	b, err := fs.ReadFile(webFS, "web/"+name)
 	ct := map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8",
-		".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain; charset=utf-8", ".ogg": "audio/ogg"}[path.Ext(name)]
+		".woff2": "font/woff2", ".webp": "image/webp", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}[path.Ext(name)]
 	if err != nil || ct == "" {
 		http.NotFound(w, r)
 		return
@@ -179,10 +171,6 @@ func (a *App) api(w http.ResponseWriter, r *http.Request, what string) {
 		a.live(w, r)
 		return
 	}
-	if what == "song-file" {
-		a.song.serve(w, r)
-		return
-	}
 	if what == "planet-picture" || what == "program-icon" {
 		a.pictures(w, r, what)
 		return
@@ -191,7 +179,7 @@ func (a *App) api(w http.ResponseWriter, r *http.Request, what string) {
 		fail(w, 405, "That isn't possible.")
 		return
 	}
-	if a.focusAPI(w, r, what) {
+	if a.windowAPI(w, r, what) {
 		return
 	}
 	if what == "look" {
@@ -317,7 +305,7 @@ func (a *App) state() []byte {
 	}
 	a.mu.Unlock()
 	planets, gone := a.planetState()
-	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "timerOn": a.choices.timer(), "fire": a.choices.fire(), "linger": a.choices.linger(), "leaving": leaving, "gone": gone, "version": appVersion, "timer": a.clock.state(), "pins": a.frames.pinned(), "song": a.song.state()})
+	b, _ := json.Marshal(map[string]any{"looking": looking, "planets": planets, "systems": a.systemState(), "welcome": a.planets.everything().Welcome, "update": up, "looks": a.choices.looks(), "fire": a.choices.fire(), "leaving": leaving, "gone": gone, "version": appVersion, "pins": a.frames.pinned()})
 	return b
 }
 

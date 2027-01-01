@@ -707,11 +707,11 @@ func TestFireColors(t *testing.T) {
 	d := t.TempDir()
 	os.WriteFile(filepath.Join(d, "settings.json"), []byte(`{"noChecks":true,"timer":true}`), 0o600) // from 1.14.1
 	c := openChoices(d)
-	if c.fire() != (Fire{Strength: usualFire}) || !c.timer() || c.looks() {
+	if c.fire() != (Fire{Strength: usualFire}) || c.looks() {
 		t.Error(c.fire())
 	}
 	c.setFire(Fire{"#112233", "#aabbcc", "#ff00ff", 400})
-	if f := openChoices(d).fire(); f != (Fire{"#112233", "#aabbcc", "#ff00ff", 100}) || !openChoices(d).timer() {
+	if f := openChoices(d).fire(); f != (Fire{"#112233", "#aabbcc", "#ff00ff", 100}) {
 		t.Error(f)
 	}
 	c.setFire(Fire{"red;}", "#aabbcc", "#ff00ff", 0}) // not a color
