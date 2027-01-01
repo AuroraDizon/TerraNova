@@ -525,8 +525,8 @@ func TestPlutoniaJoins(t *testing.T) {
 	}
 }
 
-// Neptunia goes just inside Plutonia and Tempest round it; those that a pack made before become ours and keep their places.
-func TestNeptuniaJoins(t *testing.T) {
+// Neptuna goes just inside Plutonia and Tempest round it; those that a pack made before become ours and keep their places.
+func TestNeptunaJoins(t *testing.T) {
 	for mine, want := range map[string]string{
 		`{"id":"mercury"},{"id":"earth"},{"id":"plutonia"},{"id":"planet-x"}`:                                  "mercury@ earth@ neptune@ plutonia@ planet-x@ tempest@neptune ",
 		`{"id":"mercury"},{"id":"earth"},{"id":"planet-x"}`:                                                    "mercury@ earth@ neptune@ planet-x@ tempest@neptune ",
@@ -563,11 +563,40 @@ func TestNeptuniaJoins(t *testing.T) {
 	}
 }
 
+// Logos without a ring of their own get one, until somebody chooses another or none.
+func TestUsualRings(t *testing.T) {
+	d := t.TempDir()
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[{"id":"venus"},{"id":"earth"},{"id":"mars"},{"id":"jupitoria","ring":"gold"},{"id":"terra-nova","pic":"x.png"}]}],"now":"m"}`), 0o600)
+	a := &App{planets: openPlanets(d)}
+	ring := func(id, want string) {
+		t.Helper()
+		if p, _ := a.planets.get(id); p.shown()["ring"] != want {
+			t.Errorf("%s has %v, want %q", id, p.shown()["ring"], want)
+		}
+	}
+	ring("venus", "silver")
+	ring("mars", "")
+	ring("jupitoria", "gold")
+	ring("terra-nova", "") // a picture of somebody's own
+	for _, c := range []string{"", "red", ""} {
+		if code, _ := post(t, a, "ring?id=venus&color="+c, nil); code != 200 {
+			t.Fatal(code)
+		}
+		ring("venus", c)
+	}
+	if code, _ := post(t, a, "own-picture?id=venus", nil); code != 200 {
+		t.Fatal(code)
+	}
+	ring("venus", "silver")
+}
+
 // Every app that had another name is found by both.
 func TestNamesBefore(t *testing.T) {
-	for id, name := range formerly {
-		if k := kindOf(id); k == nil || k.name == name || !k.window(edgeClass, name) || !k.window(edgeClass, k.name) {
-			t.Error(id, name)
+	for id, names := range formerly {
+		for _, name := range names {
+			if k := kindOf(id); k == nil || k.name == name || !k.window(edgeClass, name) || !k.window(edgeClass, k.name) {
+				t.Error(id, name)
+			}
 		}
 	}
 }

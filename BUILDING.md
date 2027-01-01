@@ -16,7 +16,7 @@ Needs Go 1.27.5 or newer. The pages in `web/` are built into the program.
 
 `app.js` works out the orbits: it tries many arrangements and takes the one where no planet or name touches another during a turn. `tools/ring.py` (Blender's `bpy`) and `tools/rings.py` make the metal rings and the plain sun. The asteroid belt lies along the orbit of Pallas: `belt.js` draws it, and `tools/rocks.py` makes its rocks and the picture of Pallas from Pallas's own source. `tools/pluto.py` makes the picture of Plutonia, with its heart, from Plutonia's own. `tools/planets.py` draws the sets of planets in `web/img/planets/` (see its CREDITS.txt); `tools/licenses.sh` gathers all licenses in `web/licenses.txt`, which "Credits" shows. The logo is drawn by `tools/logo.py`, its smoke by a small fluid simulation; with `ring` it makes `web/img/solarium-fire.webp`, the fire round the whole system. That fire is Solarium itself (the planet with id `earth`, which has no orbit in the window).
 
-Someone who had a version before 1.5.0 and never changed a planet keeps the planets it had then: Sol Light, Mercury, Luna and Planet X. Europa, new in 1.8.0, joins our other apps once when it is on the PC (`joins` in `planets.go`). So does Pallas, new in 1.10.0, behind the Earth; a planet that already opened Pallas.exe becomes it. Jupitoria, new in 1.11.0, takes the ring of Europa, which then goes round it as its moon. Plutonia, new in 1.12.0, goes just inside Planet X's ring. Mars, new in 1.13.0, goes just outside the Earth, inside the asteroid belt. Venus, new in 1.14.0, goes just inside the Earth's ring. Neptunia and Tempest, new in 1.16.0, go just inside Plutonia's, Tempest as Neptunia's moon.
+Someone who had a version before 1.5.0 and never changed a planet keeps the planets it had then: Sol Light, Mercury, Luna and Planet X. Europa, new in 1.8.0, joins our other apps once when it is on the PC (`joins` in `planets.go`). So does Pallas, new in 1.10.0, behind the Earth; a planet that already opened Pallas.exe becomes it. Jupitoria, new in 1.11.0, takes the ring of Europa, which then goes round it as its moon. Plutonia, new in 1.12.0, goes just inside Planet X's ring. Mars, new in 1.13.0, goes just outside the Earth, inside the asteroid belt. Venus, new in 1.14.0, goes just inside the Earth's ring. Neptuna and Tempest, new in 1.16.0, go just inside Plutonia's, Tempest as Neptuna's moon.
 
 The page never says what to run: only what Windows' file chooser gave, an entry of the list the program made, or a web address that `siteOf` checked can be opened.
 
@@ -30,7 +30,7 @@ The logos in `web/img/`, `web/icon-256.png` and `solarium.ico` come from each ap
 Build:
 
     python3 tools/icofix.py solarium.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py solarium.ico 1.16.0            # only after changing the icon or version
+    python3 tools/winres.py solarium.ico 1.16.1            # only after changing the icon or version
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o Solarium.exe .
 
 The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:
@@ -44,4 +44,4 @@ Solarium is MIT licensed, so you're welcome to fork it, change it and share your
 
 1. `go run ./tools/signrelease -newkey update.key` makes a key and prints its public half. Keep `update.key` private and backed up.
 2. Put your repository and the public half at the top of `update.go`.
-3. For each release, run `go run ./tools/signrelease -key update.key -version 1.16.0 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.
+3. For each release, run `go run ./tools/signrelease -key update.key -version 1.16.1 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.

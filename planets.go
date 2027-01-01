@@ -174,7 +174,7 @@ func firstFour() []Planet {
 // Jupitoria takes the ring of Europa, Jupiter's moon, which then goes round it.
 // Plutonia goes far out, on the ring just inside Planet X's. Mars goes just outside the Earth, inside the belt,
 // and Venus just inside the Earth's ring. Terra Nova, the board, takes the place of the Earth, which no longer shows as
-// a planet since 1.15.0, and with it what went round it: Luna. Neptunia goes just inside Plutonia, or else Planet X, and
+// a planet since 1.15.0, and with it what went round it: Luna. Neptuna goes just inside Plutonia, or else Planet X, and
 // Tempest round it. Planets with their ids that a pack made before they were ours become ours, with our names and logos.
 func (s *Planets) joins(id, exe string) error {
 	mark := "joined-" + id
@@ -201,14 +201,14 @@ func (s *Planets) joins(id, exe string) error {
 			if j := find(x.Planets, id); j >= 0 && x.Planets[j].App != "" {
 				old := x.Planets[j]
 				x.Planets[j] = Planet{ID: id, At: old.At}
-				if !strings.EqualFold(old.Name, kindOf(id).name) && !strings.EqualFold(old.Name, formerly[id]) {
+				if !strings.EqualFold(old.Name, kindOf(id).name) && !slices.Contains(formerly[id], old.Name) {
 					x.Planets[j].Name = old.Name
 				}
 			}
 			if j := slices.IndexFunc(x.Planets, func(p Planet) bool { return p.Path != "" && strings.EqualFold(p.Path, exe) }); j >= 0 && find(x.Planets, id) < 0 {
 				old := x.Planets[j]
 				x.Planets[j] = Planet{ID: id, At: old.At}
-				if !strings.EqualFold(old.Name, kindOf(id).name) && !strings.EqualFold(old.Name, formerly[id]) {
+				if !strings.EqualFold(old.Name, kindOf(id).name) && !slices.Contains(formerly[id], old.Name) {
 					x.Planets[j].Name = old.Name
 				}
 				if old.Own || old.Icon != "" {
@@ -583,10 +583,21 @@ func (p Planet) shown() map[string]any {
 	}
 	m := p.Look.shown()
 	m["pic"] = pic
+	if c := usualRing[p.ID]; c != "" && p.Ring == "" {
+		m["ring"], m["usual"] = c, true
+	}
 	return m
 }
 
+// usualRing is the metal round those of our logos that have none of their own, until another is chosen.
+var usualRing = map[string]string{"venus": "silver", "terra-nova": "black", "jupitoria": "copper"}
+
+const noRing = "none" // somebody took the usual one away
+
 func (l Look) shown() map[string]any {
+	if l.Ring == noRing {
+		l.Ring = ""
+	}
 	m := map[string]any{"pic": "", "ring": l.Ring, "fill": l.Fill, "light": l.Light, "ownPicture": l.Pic == "" && l.Icon == "", "icon": l.Icon}
 	if l.Icon != "" {
 		m["pic"] = "img/planets/" + l.Icon + ".webp"
@@ -953,7 +964,9 @@ func (a *App) planetsAPI(w http.ResponseWriter, r *http.Request, what string) bo
 			if c == "" && p.Pic == "" && p.Icon == "" && !p.builtIn() {
 				return errors.New("Without a picture it needs a ring.")
 			}
-			p.Ring = c
+			if p.Ring = c; c == "" && p.Pic == "" && p.Icon == "" && usualRing[id] != "" {
+				p.Ring = noRing
+			}
 			return nil
 		})
 	case "picture":

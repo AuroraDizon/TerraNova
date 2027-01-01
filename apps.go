@@ -42,7 +42,7 @@ func withServer(name string) func(class, title string) bool {
 	}
 }
 
-// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Neptunia, Tempest, Mars, Venus and Solarium itself are drawn in.
+// Edge and Chrome windows, which Sol Light, Mercury, Planet X, Europa, Pallas, Jupitoria, Plutonia, Neptuna, Tempest, Mars, Venus and Solarium itself are drawn in.
 const edgeClass = "Chrome_WidgetWin_1"
 
 // Solarium's own windows, by page. Their titles are how it finds them again.
@@ -75,7 +75,7 @@ var kinds = []kind{
 	{"pallas", "Pallas", "Dictation: writes down what you say", exeName("Pallas"), titled("Pallas"), "", nil},
 	{"jupitoria", "Jupitoria", "Converts, renames and tidies your files", exeName("Jupitoria"), withServer("Jupitoria"), "", nil},
 	{"plutonia", "Plutonia Archive", "Series bibles, PDFs and ebooks", exeName("Plutonia"), titled("Plutonia( Archive)?"), "", nil}, // just Plutonia until its 0.4.1
-	{"neptune", "Neptunia", "A calm place to write a novel", exeName("Neptune"), titled("Neptun(ia|e)"), "", nil},
+	{"neptune", "Neptuna", "A calm place to write a novel", exeName("Neptune"), titled("Neptun(a|ia|e)"), "", nil},
 	{"tempest", "Tempest", "PDF notebook for your pen", exeName("Tempest"), titled("Tempest"), "", nil},
 	// its window and program have longer names, so that nothing takes it for Solarium, which was called Terra Nova until 1.14.1
 	{"terra-nova", "Terra Nova", "To-do board, focus timer and statistics", exeName("TerraNovaBoard"), titled("Terra Nova · Board"), "", nil},
@@ -84,7 +84,7 @@ var kinds = []kind{
 }
 
 // formerly are the names that apps had: older copies still say them.
-var formerly = map[string]string{"plutonia": "Plutonia", "neptune": "Neptune"} // until 0.4.1 and 1.7.0
+var formerly = map[string][]string{"plutonia": {"Plutonia"}, "neptune": {"Neptune", "Neptunia"}} // until 0.4.1, and 1.7.0 and 1.8.2
 
 func kindOf(id string) *kind {
 	for i := range kinds {
@@ -168,7 +168,7 @@ func (k *kind) is(path string) (yes, old bool) {
 		b, err := os.ReadFile(path)
 		return err == nil && bytes.Contains(b, []byte(k.page)), false
 	}
-	return name == k.name || name != "" && name == formerly[k.id], slices.Contains(k.old, version)
+	return name == k.name || slices.Contains(formerly[k.id], name), slices.Contains(k.old, version)
 }
 
 // search goes through the likely folders, a few levels deep, and gives every copy of the apps it

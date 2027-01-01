@@ -345,7 +345,7 @@ function showEdit(){
   if (document.activeElement !== name || !name.value) name.value = p.name;
   $("#its-app output").textContent = p.placeholder ? "Nothing yet" : p.found ? p.path : "Not found yet";
   $("#its-choose").textContent = p.placeholder ? "Choose what it opens" : "Change";
-  $("#its-own").textContent = p.builtIn ? "Its own logo" : p.site ? "The website's icon" : "The app's icon"; $("#its-own").hidden = p.placeholder || p.builtIn && p.ownPicture && !p.ring;
+  $("#its-own").textContent = p.builtIn ? "Its own logo" : p.site ? "The website's icon" : "The app's icon"; $("#its-own").hidden = p.placeholder || p.builtIn && p.ownPicture && (!p.ring || p.usual);
   showRings($("#its-ring"), p, c => tell(`ring?id=${editing}&color=${c}`));
   const where = $("#its-place select"), others = state.planets.filter(q => q.at === "" && q.id !== p.id && q.id !== "earth");
   const opts = [["", "On a ring of its own"], ["sun", "In the middle, as the sun"], ...others.map(q => [q.id, `Going round ${q.name}, as a moon`])];
