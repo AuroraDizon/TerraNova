@@ -31,7 +31,7 @@ Until 1.16.2 Solarium had a focus timer. It lives in Terra Nova now. What was wo
 Build:
 
     python3 tools/icofix.py solarium.ico                 # after changing the icon: plain bitmaps below 256 pixels
-    python3 tools/winres.py solarium.ico 1.17.0            # only after changing the icon or version
+    python3 tools/winres.py solarium.ico 1.17.1            # only after changing the icon or version
     GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o Solarium.exe .
 
 The version is also `appVersion` in `main.go`, and goes behind `icon-256.png?` in the pages in `web/`. Test with `go test .`. To try it in an ordinary browser:
@@ -45,4 +45,4 @@ Solarium is MIT licensed, so you're welcome to fork it, change it and share your
 
 1. `go run ./tools/signrelease -newkey update.key` makes a key and prints its public half. Keep `update.key` private and backed up.
 2. Put your repository and the public half at the top of `update.go`.
-3. For each release, run `go run ./tools/signrelease -key update.key -version 1.17.0 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.
+3. For each release, run `go run ./tools/signrelease -key update.key -version 1.17.1 -out release Solarium.exe` and add `Solarium.exe`, `Solarium-update.json` and `Solarium-update.json.sig` to a release tagged `v1.15.1`. Releases marked "pre-release" aren't seen.

@@ -180,7 +180,7 @@ const system = (() => {
         if (!p) {
           const fire = x.id === "earth"; // Solarium itself: only to look at, the gear has its settings
           const el = make(fire ? "div" : "button", fire ? {} : {type: "button"}, make("span", {className: "pic"}), make("b", {hidden: fire}), make("span", {className: "tip", hidden: fire}));
-          if (x.id === "earth") { el.id = "earth"; $(".pic", el).innerHTML = '<img src="img/solarium-fire.webp" alt="" draggable="false">'; flame = moveFire($("img", el), () => document.body.dataset.view === "planets"); flame.el = el; lit = ""; light(state.fire); }
+          if (x.id === "earth") { el.id = "earth"; $(".pic", el).innerHTML = '<img src="img/solarium-fire.webp" alt="" draggable="false">'; flame = moveFire($("img", el)); flame.el = el; lit = ""; light(state.fire); }
           el.dataset.id = x.id;
           p = {el, id: x.id, moons: [], wide: 0};
           if (!fire) { el.onclick = () => start(x.id); el.oncontextmenu = () => { openAt(() => edit(x.id)); }; }
@@ -449,7 +449,7 @@ $("#system-remove").onclick = async e => {
 };
 addEventListener("keydown", e => { // the arrow keys flip too
   const by = {ArrowLeft: -1, ArrowRight: 1}[e.key], n = state?.systems.length;
-  if (!by || n < 2 || e.repeat || places.open || document.body.dataset.view !== "planets") return;
+  if (!by || n < 2 || e.repeat || places.open) return;
   flip(state.systems[(state.systems.indexOf(here()) + by + n) % n].id);
 });
 
