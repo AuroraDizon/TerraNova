@@ -12,7 +12,7 @@ Solarium is the fire round the whole [Nox Requiem system of apps](https://nox-re
 > **Public beta.** Solarium works, but it's new. Expect rough edges, and please
 > [report what you find](#reporting-problems).
 
-![Sol Light as the sun, with Mercury, Venus, Terra Nova, Mars, Jupitoria, Plutonia and Planet X on their orbits, Luna and Europa as moons, Pallas in the asteroid belt, and Solarium's cloudy fire round them all](docs/screenshots/system.jpg)
+![Sol Light as the sun, with Mercury, Venus, Terra Nova, Mars, Jupitoria, Plutonia Archive and Planet X on their orbits, Luna and Europa as moons, Pallas in the asteroid belt, and Solarium's cloudy fire round them all](docs/screenshots/system.jpg)
 
 ## A look around
 
@@ -54,7 +54,7 @@ accent color. They're in the gear.
 then beside it. It has background sounds, projects, charts, a box for
 ideas and a weekly look back (a *hansei*), and it can bring in your time from Toggl.
 
-**The Nox Requiem apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia, Mars, Venus, Terra Nova and Planet X) are found by themselves when they're on
+**The Nox Requiem apps** (Sol Light, Mercury, Luna, Europa, Pallas, Jupitoria, Plutonia Archive, Mars, Venus, Terra Nova and Planet X) are found by themselves when they're on
 your PC, and are in the list in **Add an app**. [Pallas](https://github.com/AuroraDizon/Pallas) travels in an
 asteroid belt of its own.
 

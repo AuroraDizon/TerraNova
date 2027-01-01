@@ -74,7 +74,7 @@ var kinds = []kind{
 	{"europa", "Europa", "Music player and server for your own music", exeName("Europa"), titled("Europa"), "", nil},
 	{"pallas", "Pallas", "Dictation: writes down what you say", exeName("Pallas"), titled("Pallas"), "", nil},
 	{"jupitoria", "Jupitoria", "Converts, renames and tidies your files", exeName("Jupitoria"), withServer("Jupitoria"), "", nil},
-	{"plutonia", "Plutonia", "Series bibles, PDFs and ebooks", exeName("Plutonia"), titled("Plutonia"), "", nil},
+	{"plutonia", "Plutonia Archive", "Series bibles, PDFs and ebooks", exeName("Plutonia"), titled("Plutonia( Archive)?"), "", nil}, // just Plutonia until its 0.4.1
 	// its window and program have longer names, so that nothing takes it for Solarium, which was called Terra Nova until 1.14.1
 	{"terra-nova", "Terra Nova", "To-do board, focus timer and statistics", exeName("TerraNovaBoard"), titled("Terra Nova · Board"), "", nil},
 	{"mars", "Mars", "Maps of lands, seas and stars", exeName("Mars"), titled("Mars"), "", nil},
