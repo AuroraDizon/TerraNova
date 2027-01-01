@@ -46,7 +46,7 @@ const system = (() => {
     for (let k = 0; k < n; k++) {
       const all = at(s, k * TAU / n);
       for (let i = 0; i < all.length; i++) {
-        const a = all[i], r = a.s / 2;
+        const a = all[i], r = a.s / 2 * (a.p.id === "saturna" && !a.p.ring ? 1.3 : 1); // Saturn's rings reach further out
         worst = Math.min(worst, Math.hypot(a.x, a.y) - r - s.sun / 2);
         for (let j = 0; j < all.length; j++) {
           if (i === j) continue;
@@ -68,7 +68,7 @@ const system = (() => {
   }
   function sizes(ring, moons, f){
     const n = ring.length, k = Math.max(.55, Math.min(1.7, W / 1180, H / 760)) * f, usual = n === 3;
-    const px = i => (ring[i].id === "plutonia" ? 64 : usual ? [74, 96, 98][i] : {pallas: 78, jupitoria: 104}[ring[i].id] || 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
+    const px = i => (ring[i].id === "plutonia" ? 64 : usual ? [74, 96, 98][i] : {pallas: 78, jupitoria: 104, saturna: 100, venus: 80, mars: 74}[ring[i].id] || 92) * k, name = Math.max(13, Math.min(32, Math.max(18 * f, 22 * k)));
     // the outermost planet and its name just fit inside the window
     const wide = Math.max(98 * .64 * k, ...ring.map(p => p.wide * name / 2)), sun = 168 * k;
     const far = [0]; // from ring to ring; those beside the asteroid belt are further away

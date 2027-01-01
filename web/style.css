@@ -60,6 +60,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 :is(.pic:not([data-ring]):has(>img:is([src="img/mercury.webp"],[src="img/planet-x.webp"])),[data-id=saturna]:not([data-metal]) .pic){box-shadow:none;border-radius:0}
 :is(.pic>img:is([src="img/mercury.webp"],[src="img/planet-x.webp"]),[data-id=saturna]:not([data-metal]) .pic>img){border-radius:0;object-fit:contain}
 .pic[data-ring] .disc.fill img:is([src="img/mercury.webp"],[src="img/planet-x.webp"]){width:84%;height:84%;object-fit:contain}
+/* its rings reach out of the circle, so that the planet itself isn't tiny */
+[data-id=saturna]:not([data-metal]) .pic>img{scale:1.7}
 /* Pallas isn't round */
 [data-id=pallas]:not([data-metal]) .pic{box-shadow:none;border-radius:0}
 [data-id=pallas]:not([data-metal]) .pic>img{border-radius:0;object-fit:contain}
