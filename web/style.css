@@ -56,6 +56,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 [data-id=mars]:not([data-metal]){--glow:#d8683c50}
 [data-id=venus]:not([data-metal]){--glow:#a66cf050}
 [data-id=terra-nova]:not([data-metal]){--glow:#5a8cff60}
+/* Mercury's symbol, Planet X's die and Saturn with its rings aren't round either */
+:is(.pic:not([data-ring]):has(>img:is([src="img/mercury.webp"],[src="img/planet-x.webp"])),[data-id=saturna]:not([data-metal]) .pic){box-shadow:none;border-radius:0}
+:is(.pic>img:is([src="img/mercury.webp"],[src="img/planet-x.webp"]),[data-id=saturna]:not([data-metal]) .pic>img){border-radius:0;object-fit:contain}
+.pic[data-ring] .disc.fill img:is([src="img/mercury.webp"],[src="img/planet-x.webp"]){width:84%;height:84%;object-fit:contain}
 /* Pallas isn't round */
 [data-id=pallas]:not([data-metal]) .pic{box-shadow:none;border-radius:0}
 [data-id=pallas]:not([data-metal]) .pic>img{border-radius:0;object-fit:contain}

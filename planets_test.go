@@ -563,10 +563,10 @@ func TestNeptunaJoins(t *testing.T) {
 	}
 }
 
-// Logos without a ring of their own get one, until somebody chooses another or none.
+// Terra Nova has a ring, until somebody chooses another or none; the rest are bare, as on the website.
 func TestUsualRings(t *testing.T) {
 	d := t.TempDir()
-	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[{"id":"venus"},{"id":"earth"},{"id":"mars"},{"id":"jupitoria","ring":"gold"},{"id":"terra-nova","pic":"x.png"}]}],"now":"m"}`), 0o600)
+	os.WriteFile(filepath.Join(d, "planets.json"), []byte(`{"systems":[{"id":"m","name":"Mine","planets":[{"id":"venus"},{"id":"earth"},{"id":"mars"},{"id":"jupitoria","ring":"gold"},{"id":"terra-nova"}]}],"now":"m"}`), 0o600)
 	a := &App{planets: openPlanets(d)}
 	ring := func(id, want string) {
 		t.Helper()
@@ -574,20 +574,23 @@ func TestUsualRings(t *testing.T) {
 			t.Errorf("%s has %v, want %q", id, p.shown()["ring"], want)
 		}
 	}
-	ring("venus", "silver")
+	ring("terra-nova", "black")
+	ring("venus", "")
 	ring("mars", "")
 	ring("jupitoria", "gold")
-	ring("terra-nova", "") // a picture of somebody's own
+	if p := (Planet{ID: "terra-nova", Look: Look{Pic: "x.png"}}); p.shown()["ring"] != "" {
+		t.Error("a ring round a picture of somebody's own")
+	}
 	for _, c := range []string{"", "red", ""} {
-		if code, _ := post(t, a, "ring?id=venus&color="+c, nil); code != 200 {
+		if code, _ := post(t, a, "ring?id=terra-nova&color="+c, nil); code != 200 {
 			t.Fatal(code)
 		}
-		ring("venus", c)
+		ring("terra-nova", c)
 	}
-	if code, _ := post(t, a, "own-picture?id=venus", nil); code != 200 {
+	if code, _ := post(t, a, "own-picture?id=terra-nova", nil); code != 200 {
 		t.Fatal(code)
 	}
-	ring("venus", "silver")
+	ring("terra-nova", "black")
 }
 
 // Every app that had another name is found by both.

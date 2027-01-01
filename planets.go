@@ -590,7 +590,7 @@ func (p Planet) shown() map[string]any {
 }
 
 // usualRing is the metal round those of our logos that have none of their own, until another is chosen.
-var usualRing = map[string]string{"venus": "silver", "terra-nova": "black", "jupitoria": "copper"}
+var usualRing = map[string]string{"terra-nova": "black"} // as on the website
 
 const noRing = "none" // somebody took the usual one away
 
